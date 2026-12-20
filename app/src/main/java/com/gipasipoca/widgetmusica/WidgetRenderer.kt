@@ -14,6 +14,7 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.RemoteViews
 import kotlin.math.roundToInt
 
@@ -71,13 +72,13 @@ object WidgetRenderer {
         )
         views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
         applyColors(views, palette)
+        views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
             views.setTextViewText(R.id.artist, "")
             views.setImageViewResource(R.id.btn_play, icon(R.drawable.ic_play, palette))
             views.setImageViewResource(R.id.cover, R.drawable.ic_music_note)
-            views.setProgressBar(R.id.progress, 1000, 0, false)
             views.setTextViewText(R.id.time_current, "0:00")
             views.setTextViewText(R.id.time_total, "--:--")
             return views
@@ -99,11 +100,39 @@ object WidgetRenderer {
 
         val pos = track.positionMs()
         val dur = track.durationMs
-        val permille = if (dur > 0) ((pos * 1000) / dur).toInt().coerceIn(0, 1000) else 0
-        views.setProgressBar(R.id.progress, 1000, permille, false)
         views.setTextViewText(R.id.time_current, format(pos))
         views.setTextViewText(R.id.time_total, if (dur > 0) format(dur) else "--:--")
         return views
+    }
+
+    /** Barra animata alla larghezza attuale del widget. */
+    private fun progressBitmap(
+        ctx: Context,
+        minWidth: Int,
+        minHeight: Int,
+        compact: Boolean,
+        track: NowPlaying.Track?,
+        p: AppTheme.Palette
+    ): Bitmap {
+        val density = ctx.resources.displayMetrics.density
+        // Standard: padding 14dp per lato. Compatto: copertina a sinistra, padding 10dp
+        val widthDp = if (compact) minWidth - 20 - 12 - (minHeight - 20) else minWidth - 28
+        val heightDp = if (compact) 22 else 28
+        val fraction = if (track != null && track.durationMs > 0) {
+            track.positionMs().toFloat() / track.durationMs
+        } else {
+            0f
+        }
+        // Il tempo avanza solo in riproduzione: in pausa l'onda resta ferma
+        val time = if (track?.playing == true) SystemClock.elapsedRealtime() / 1000f else 0f
+        return ProgressBarRenderer.draw(
+            (widthDp.coerceAtLeast(60) * density).toInt(),
+            (heightDp * density).toInt(),
+            fraction,
+            time,
+            density,
+            p.isDark
+        )
     }
 
     /** Colori del testo e delle icone secondo il tema. */

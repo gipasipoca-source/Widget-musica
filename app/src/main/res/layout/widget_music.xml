@@ -63,15 +63,12 @@
             </LinearLayout>
         </LinearLayout>
 
-        <ProgressBar
+        <ImageView
             android:id="@+id/progress"
-            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginTop="10dp"
-            android:max="1000"
-            android:progress="0"
-            android:progressDrawable="@drawable/progress_bar" />
+            android:layout_height="28dp"
+            android:layout_marginTop="6dp"
+            android:scaleType="fitXY" />
 
         <RelativeLayout
             android:layout_width="match_parent"
