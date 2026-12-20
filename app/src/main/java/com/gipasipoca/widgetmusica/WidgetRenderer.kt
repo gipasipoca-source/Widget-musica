@@ -25,7 +25,7 @@ object WidgetRenderer {
 
     private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
     private const val BLUR_SRC = 96     // immagine ridotta prima della sfocatura: più alta = meno pixelata
-    private const val FIXED_OPACITY = 30  // velo fisso sullo sfondo (%): copertina ben visibile
+    private const val FIXED_OPACITY = 15  // velo fisso sullo sfondo (%): copertina luminosa come nella foto
     private const val FIXED_BLUR = 0      // sfocatura fissa dello sfondo (%): 0 = copertina nitida
 
     private var bgKey: String? = null
@@ -238,24 +238,6 @@ object WidgetRenderer {
                 blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
                 Paint(Paint.FILTER_BITMAP_FLAG)
             )
-            // Sfumatura scura sopra e sotto, così titolo e tempi restano leggibili sulla copertina chiara
-            val scrim = LinearGradient(
-                0f, 0f, 0f, BG_SIZE.toFloat(),
-                intArrayOf(0xB3000000.toInt(), 0x00000000, 0x00000000, 0xB3000000.toInt()),
-                floatArrayOf(0f, 0.3f, 0.66f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
-                Paint().apply { shader = scrim })
-            // Vignettatura: centro trasparente, bordi più scuri
-            val vignette = RadialGradient(
-                BG_SIZE / 2f, BG_SIZE / 2f, BG_SIZE * 0.72f,
-                intArrayOf(0x00000000, 0x00000000, 0xA6000000.toInt()),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
-                Paint().apply { shader = vignette })
         }
         val veilAlpha = max(opacity / 100f, p.minVeil)
         val alpha = (veilAlpha * 255).roundToInt()
