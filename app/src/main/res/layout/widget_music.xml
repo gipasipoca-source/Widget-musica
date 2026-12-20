@@ -86,12 +86,10 @@
 
             <ImageView
                 android:id="@+id/btn_play"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:background="@drawable/control_play_bg"
-                android:padding="13dp"
+                android:layout_width="116dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_play" />
 

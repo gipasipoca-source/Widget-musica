@@ -64,7 +64,7 @@ object ProgressBarRenderer {
     }
 
     /** Stesso colore con luminosità ridotta, per la parte sinistra del riempimento. */
-    private fun shade(color: Int, factor: Float): Int {
+    fun shade(color: Int, factor: Float): Int {
         val hsv = FloatArray(3)
         Color.colorToHSV(color, hsv)
         hsv[2] = (hsv[2] * factor).coerceIn(0f, 1f)

@@ -9,7 +9,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.RemoteViews
@@ -70,11 +72,12 @@ object WidgetRenderer {
         )
         views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
         views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
+        val accent = ProgressBarRenderer.accentFor(track?.art, palette.isDark)
+        views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
         applyColors(views, palette)
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
-            views.setImageViewResource(R.id.btn_play, icon(R.drawable.ic_play, palette))
             views.setTextViewText(R.id.time_current, "0:00")
             views.setTextViewText(R.id.time_total, "--:--")
             return views
@@ -90,6 +93,62 @@ object WidgetRenderer {
         views.setTextViewText(R.id.time_current, format(pos))
         views.setTextViewText(R.id.time_total, if (dur > 0) format(dur) else "--:--")
         return views
+    }
+
+    /**
+     * Pulsante play/pausa a pillola: icona e scritta ("Pausa" / "Riproduci") su sfondo
+     * tinto dal colore della copertina, come nella foto di riferimento.
+     */
+    private var pillKey = ""
+    private var pillBitmap: Bitmap? = null
+
+    private fun playPill(ctx: Context, compact: Boolean, playing: Boolean, accent: Int): Bitmap {
+        val density = ctx.resources.displayMetrics.density
+        val widthDp = if (compact) 96f else 116f
+        val heightDp = if (compact) 38f else 46f
+        val w = (widthDp * density).roundToInt()
+        val h = (heightDp * density).roundToInt()
+        val key = "$w|$h|$playing|$accent"
+        pillBitmap?.let { if (key == pillKey) return it }
+
+        val bg = mix(accent, Color.WHITE, 0.72f)
+        val fg = ProgressBarRenderer.shade(accent, 0.45f)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), h / 2f, h / 2f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg })
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = fg
+            textSize = h * 0.42f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        val label = ctx.getString(if (playing) R.string.pill_pause else R.string.pill_play)
+        val iconSize = h * 0.46f
+        val gap = h * 0.18f
+        val textWidth = textPaint.measureText(label)
+        val left = (w - (iconSize + gap + textWidth)) / 2f
+        val top = (h - iconSize) / 2f
+        ctx.getDrawable(if (playing) R.drawable.ic_pause else R.drawable.ic_play)?.mutate()?.let { d ->
+            d.setTint(fg)
+            d.setBounds(left.roundToInt(), top.roundToInt(),
+                (left + iconSize).roundToInt(), (top + iconSize).roundToInt())
+            d.draw(canvas)
+        }
+        val baseline = h / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+        canvas.drawText(label, left + iconSize + gap, baseline, textPaint)
+
+        pillKey = key
+        pillBitmap = out
+        return out
+    }
+
+    /** Mescola un colore con il bianco: amount 0 = colore, 1 = bianco. */
+    private fun mix(color: Int, toward: Int, amount: Float): Int {
+        val r = Color.red(color) + (Color.red(toward) - Color.red(color)) * amount
+        val g = Color.green(color) + (Color.green(toward) - Color.green(color)) * amount
+        val b = Color.blue(color) + (Color.blue(toward) - Color.blue(color)) * amount
+        return Color.rgb(r.roundToInt(), g.roundToInt(), b.roundToInt())
     }
 
     /** "Titolo • Artista", oppure solo il titolo se manca l'artista. */
