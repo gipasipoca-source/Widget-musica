@@ -5,6 +5,8 @@ import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.view.Gravity
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -102,8 +104,13 @@ class ConfigActivity : Activity() {
     private fun renderPreview() {
         val container = findViewById<FrameLayout>(R.id.preview_container)
         container.removeAllViews()
+        val density = resources.displayMetrics.density
         val preview = WidgetRenderer.render(this).apply(this, container)
-        container.addView(preview)
+        // Dimensione tipica di un widget sulla home, centrato sullo sfondo simulato
+        container.addView(
+            preview,
+            FrameLayout.LayoutParams((270 * density).toInt(), (200 * density).toInt(), Gravity.CENTER)
+        )
     }
 
     private fun updateStatus() {
@@ -169,7 +176,15 @@ class ConfigActivity : Activity() {
     /** Ricollega il servizio di ascolto, oppure apre la pagina dell'accesso se manca. */
     private fun reconnect() {
         if (notificationAccessEnabled()) {
-            NotificationListenerService.requestRebind(ComponentName(this, MediaListenerService::class.java))
+            val cn = ComponentName(this, MediaListenerService::class.java)
+            // Spegne e riaccende il servizio: il sistema lo ricollega alle sessioni multimediali
+            packageManager.setComponentEnabledSetting(
+                cn, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP
+            )
+            packageManager.setComponentEnabledSetting(
+                cn, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
+            )
+            NotificationListenerService.requestRebind(cn)
             Toast.makeText(this, R.string.reconnect_done, Toast.LENGTH_SHORT).show()
         } else {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
