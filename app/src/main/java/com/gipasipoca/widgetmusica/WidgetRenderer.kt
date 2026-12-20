@@ -48,7 +48,7 @@ object WidgetRenderer {
         val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) ?: 250
         val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180) ?: 180
         val compact = minWidth < 250 || minHeight < 180
-        val palette = AppTheme.resolveSystem(ctx)  // il widget segue il sistema, non la scelta dell'app
+        val palette = AppTheme.resolveWidget(ctx)  // il widget è sempre scuro
         val views = RemoteViews(
             ctx.packageName,
             if (compact) R.layout.widget_compact else R.layout.widget_music

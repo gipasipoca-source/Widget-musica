@@ -28,8 +28,8 @@ object AppTheme {
     /** Tema scelto nell'app: usato dalla schermata di configurazione. */
     fun resolve(ctx: Context): Palette = resolveFor(ctx, Prefs.theme(ctx))
 
-    /** Tema del sistema (chiaro/scuro di Android): usato dal widget, indipendente dall'app. */
-    fun resolveSystem(ctx: Context): Palette = resolveFor(ctx, AUTO)
+    /** Il widget è sempre scuro, indipendentemente dal telefono e dall'app. */
+    fun resolveWidget(ctx: Context): Palette = resolveFor(ctx, DARK)
 
     private fun resolveFor(ctx: Context, mode: Int): Palette {
         val dark = when (mode) {
