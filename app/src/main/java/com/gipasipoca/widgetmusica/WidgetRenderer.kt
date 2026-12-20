@@ -24,7 +24,7 @@ object WidgetRenderer {
 
     private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
     private const val BLUR_SRC = 96     // immagine ridotta prima della sfocatura: più alta = meno pixelata
-    private const val FIXED_OPACITY = 15  // velo fisso sullo sfondo (%): copertina ben visibile
+    private const val FIXED_OPACITY = 20  // velo fisso sullo sfondo (%): copertina ben visibile
     private const val FIXED_BLUR = 0      // sfocatura fissa dello sfondo (%): 0 = copertina nitida
 
     private var bgKey: String? = null
