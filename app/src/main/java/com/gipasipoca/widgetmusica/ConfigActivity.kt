@@ -24,7 +24,7 @@ class ConfigActivity : Activity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private val themeIds = intArrayOf(R.id.theme_0, R.id.theme_1, R.id.theme_2, R.id.theme_3)
     private val bgIds = intArrayOf(R.id.bg_0, R.id.bg_1, R.id.bg_2)
-    private val barIds = intArrayOf(R.id.bar_0, R.id.bar_1)
+    private val barIds = intArrayOf(R.id.bar_0, R.id.bar_1, R.id.bar_2, R.id.bar_3)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,7 +131,7 @@ class ConfigActivity : Activity() {
             val view = findViewById<TextView>(id)
             val isSelected = index == selected
             view.background = if (isSelected) {
-                roundRect(if (p.isDark) 0xFF0E0E10.toInt() else 0xFFFFFFFF.toInt(), 24 * density)
+                roundRect(if (p.isDark) 0xFF17171A.toInt() else 0xFFFFFFFF.toInt(), 24 * density)
             } else {
                 null
             }

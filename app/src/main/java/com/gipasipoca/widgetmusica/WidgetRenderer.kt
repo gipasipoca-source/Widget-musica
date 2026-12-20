@@ -24,7 +24,7 @@ object WidgetRenderer {
 
     private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
     private const val BLUR_SRC = 96     // immagine ridotta prima della sfocatura: più alta = meno pixelata
-    private const val FIXED_OPACITY = 25  // velo fisso sullo sfondo (%): copertina ben visibile
+    private const val FIXED_OPACITY = 30  // velo fisso sullo sfondo (%): copertina ben visibile
     private const val FIXED_BLUR = 0      // sfocatura fissa dello sfondo (%): 0 = copertina nitida
 
     private var bgKey: String? = null
@@ -102,8 +102,13 @@ object WidgetRenderer {
      */
     /** Colore d'accento: dalla copertina oppure blu fisso, secondo la scelta. */
     private fun accentOf(ctx: Context, track: NowPlaying.Track?, p: AppTheme.Palette): Int =
-        if (Prefs.barMode(ctx) == 1) AppTheme.ACCENT
-        else ProgressBarRenderer.accentFor(track?.art, p.isDark)
+        when (Prefs.barMode(ctx)) {
+            // 0 = copertina; 1..3 = colori fissi scelti per la barra
+            1 -> 0xFF3D8EFF.toInt()  // blu
+            2 -> 0xFF30D158.toInt()  // verde
+            3 -> 0xFFFF375F.toInt()  // rosa
+            else -> ProgressBarRenderer.accentFor(track?.art, p.isDark)
+        }
 
     private var pillKey = ""
     private var pillBitmap: Bitmap? = null

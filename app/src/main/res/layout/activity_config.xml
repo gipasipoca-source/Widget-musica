@@ -202,6 +202,24 @@
                 android:gravity="center"
                 android:text="@string/bar_blue"
                 android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/bar_2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/bar_green"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/bar_3"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/bar_pink"
+                android:textSize="15sp" />
         </LinearLayout>
 
         <Button

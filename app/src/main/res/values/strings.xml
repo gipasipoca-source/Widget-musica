@@ -20,7 +20,7 @@
     <string name="theme_section">Aspetto</string>
     <string name="pill_play">Play</string>
     <string name="pill_pause">Pause</string>
-    <string name="theme_hint">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</string>
+    <string name="theme_hint">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria.</string>
     <string name="preview_title">Anteprima</string>
     <string name="status_access_on">Accesso notifiche: attivo</string>
     <string name="status_access_off">Accesso notifiche: non attivo</string>
@@ -31,7 +31,9 @@
     <string name="bg_sharp">Nitido</string>
     <string name="bg_solid">Tinta unita</string>
     <string name="bar_section">Colore barra</string>
-    <string name="bar_cover">Dalla copertina</string>
+    <string name="bar_cover">Copertina</string>
+    <string name="bar_green">Verde</string>
+    <string name="bar_pink">Rosa</string>
     <string name="bar_blue">Blu</string>
     <string name="btn_reconnect">Ricollega il servizio</string>
     <string name="reconnect_done">Ricollegamento richiesto</string>
