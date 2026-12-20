@@ -92,7 +92,7 @@ object ProgressBarRenderer {
 
         val midY = h / 2f
         val barH = 8f * density
-        val amp = 4f * density
+        val amp = 0f  // barra piatta: l'onda è disattivata, la barra avanza a scatti
         val radius = 7f * density
         val x = (radius + fraction.coerceIn(0f, 1f) * (w - 2 * radius)).coerceIn(radius, w - radius)
         val top = midY - barH / 2
