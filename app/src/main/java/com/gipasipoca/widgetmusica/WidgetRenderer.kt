@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
 object WidgetRenderer {
 
     private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
-    private const val BLUR_SRC = 48     // immagine ridotta prima della sfocatura (veloce)
+    private const val BLUR_SRC = 96     // immagine ridotta prima della sfocatura: più alta = meno pixelata
 
     private var bgKey: String? = null
     private var bgBitmap: Bitmap? = null
@@ -160,7 +160,7 @@ object WidgetRenderer {
             canvas.drawColor(p.noArt)
         } else {
             val small = squareScaled(art, BLUR_SRC)
-            val radius = (blur / 100f * 10f).roundToInt()
+            val radius = (blur / 100f * 20f).roundToInt()  // raggio raddoppiato per la risoluzione doppia
             val blurred = boxBlur(small, radius, passes = 3)
             canvas.drawBitmap(
                 blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
