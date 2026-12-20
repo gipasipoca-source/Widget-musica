@@ -84,10 +84,11 @@ object WidgetRenderer {
         views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
         applyColors(views, palette)
         views.setTextViewText(R.id.device, outputName(ctx))
-        // Icone avanti e indietro: colore secondario della copertina
+        // Tasti avanti e indietro: sfondo col colore secondario della copertina, icona nera o bianca
         val secondary = ProgressBarRenderer.secondaryFor(track?.art, palette.isDark)
-        views.setInt(R.id.btn_prev, "setColorFilter", secondary)
-        views.setInt(R.id.btn_next, "setColorFilter", secondary)
+        val navDp = if (compact) 32 else 36
+        views.setImageViewBitmap(R.id.btn_prev, navButton(ctx, R.drawable.ic_skip_previous, secondary, navDp))
+        views.setImageViewBitmap(R.id.btn_next, navButton(ctx, R.drawable.ic_skip_next, secondary, navDp))
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
@@ -196,20 +197,33 @@ object WidgetRenderer {
         views.setTextColor(R.id.device, p.secondary)
         views.setTextColor(R.id.time_current, p.secondary)
         views.setTextColor(R.id.time_total, p.secondary)
-        views.setImageViewResource(R.id.btn_prev, icon(R.drawable.ic_skip_previous, p))
-        views.setImageViewResource(R.id.btn_next, icon(R.drawable.ic_skip_next, p))
     }
 
-    /** Con tema chiaro si usano le icone scure. */
-    private fun icon(res: Int, p: AppTheme.Palette): Int {
-        if (p.isDark) return res
-        return when (res) {
-            R.drawable.ic_play -> R.drawable.ic_play_dark
-            R.drawable.ic_pause -> R.drawable.ic_pause_dark
-            R.drawable.ic_skip_previous -> R.drawable.ic_skip_previous_dark
-            R.drawable.ic_skip_next -> R.drawable.ic_skip_next_dark
-            else -> res
+    private val navCache = HashMap<String, Bitmap>()
+
+    /** Tasto avanti/indietro: cerchio pieno col colore dato, icona nera o bianca in base alla sua luminosità. */
+    private fun navButton(ctx: Context, icon: Int, color: Int, sizeDp: Int): Bitmap {
+        val density = ctx.resources.displayMetrics.density
+        val size = (sizeDp * density).roundToInt()
+        val key = "$icon|$size|$color"
+        navCache[key]?.let { return it }
+
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawOval(
+            RectF(0f, 0f, size.toFloat(), size.toFloat()),
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        )
+        val glyph = if (Color.luminance(color) > 0.5f) Color.BLACK else Color.WHITE
+        val inset = (size * 0.24f).roundToInt()
+        ctx.getDrawable(icon)?.mutate()?.let { d ->
+            d.setTint(glyph)
+            d.setBounds(inset, inset, size - inset, size - inset)
+            d.draw(canvas)
         }
+        if (navCache.size > 8) navCache.clear()
+        navCache[key] = out
+        return out
     }
 
     /** Barra animata alla larghezza attuale del widget. */
