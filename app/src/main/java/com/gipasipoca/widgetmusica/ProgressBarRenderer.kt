@@ -2,6 +2,7 @@ package com.gipasipoca.widgetmusica
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -10,18 +11,70 @@ import android.graphics.Shader
 import kotlin.math.sin
 
 /**
- * Barra di avanzamento animata: riempimento rosso-arancio con bordo superiore
- * ondulato e pallino con bordo bianco. Viene disegnata come bitmap, perché
- * i widget non possono disegnare direttamente.
+ * Barra di avanzamento animata: riempimento con bordo superiore ondulato e
+ * pallino con bordo bianco. Il colore segue la copertina. Viene disegnata come
+ * bitmap, perché i widget non possono disegnare direttamente.
  */
 object ProgressBarRenderer {
 
-    private const val RED = 0xFFE8362A.toInt()
-    private const val ORANGE = 0xFFFFA726.toInt()
+    private var cachedArt: Bitmap? = null
+    private var cachedAccent: Int = AppTheme.ACCENT
+
+    /** Colore della barra ricavato dalla copertina, adattato al tema. */
+    fun accentFor(art: Bitmap?, isDark: Boolean): Int {
+        if (art == null) return AppTheme.ACCENT
+        if (art !== cachedArt) {
+            cachedArt = art
+            cachedAccent = dominant(art)
+        }
+        return adjust(cachedAccent, isDark)
+    }
+
+    /** Media dei pixel più colorati: il colore dominante della copertina. */
+    private fun dominant(art: Bitmap): Int {
+        val size = 24
+        val small = Bitmap.createScaledBitmap(art, size, size, true)
+        val px = IntArray(size * size)
+        small.getPixels(px, 0, size, 0, 0, size, size)
+        var r = 0L
+        var g = 0L
+        var b = 0L
+        var n = 0
+        val hsv = FloatArray(3)
+        for (p in px) {
+            Color.colorToHSV(p, hsv)
+            if (hsv[1] > 0.25f && hsv[2] > 0.25f) {
+                r += Color.red(p)
+                g += Color.green(p)
+                b += Color.blue(p)
+                n++
+            }
+        }
+        if (n == 0) return AppTheme.ACCENT
+        return Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
+    }
+
+    /** Rende il colore vivo e leggibile sullo sfondo del tema. */
+    private fun adjust(color: Int, isDark: Boolean): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[1] = hsv[1].coerceAtLeast(0.55f)
+        hsv[2] = if (isDark) hsv[2].coerceIn(0.8f, 1f) else hsv[2].coerceIn(0.45f, 0.8f)
+        return Color.HSVToColor(hsv)
+    }
+
+    /** Stesso colore con luminosità ridotta, per la parte sinistra del riempimento. */
+    private fun shade(color: Int, factor: Float): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[2] = (hsv[2] * factor).coerceIn(0f, 1f)
+        return Color.HSVToColor(hsv)
+    }
 
     /**
      * @param fraction posizione 0..1
      * @param timeSec  tempo che guida l'onda; fermo quando la musica è in pausa
+     * @param accent   colore del riempimento e del pallino
      */
     fun draw(
         widthPx: Int,
@@ -29,7 +82,8 @@ object ProgressBarRenderer {
         fraction: Float,
         timeSec: Float,
         density: Float,
-        isDark: Boolean
+        isDark: Boolean,
+        accent: Int
     ): Bitmap {
         val w = widthPx.coerceAtLeast(40)
         val h = heightPx.coerceAtLeast(24)
@@ -63,12 +117,15 @@ object ProgressBarRenderer {
         fill.lineTo(x, bottom)
         fill.close()
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, x.coerceAtLeast(1f), 0f, RED, ORANGE, Shader.TileMode.CLAMP)
+            shader = LinearGradient(
+                0f, 0f, x.coerceAtLeast(1f), 0f,
+                shade(accent, 0.7f), accent, Shader.TileMode.CLAMP
+            )
         }
         c.drawPath(fill, fillPaint)
 
         // Pallino con bordo bianco
-        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = RED }
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
         c.drawCircle(x, midY, radius, dotPaint)
         val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE

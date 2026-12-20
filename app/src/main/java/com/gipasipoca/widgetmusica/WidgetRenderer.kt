@@ -131,7 +131,8 @@ object WidgetRenderer {
             fraction,
             time,
             density,
-            p.isDark
+            p.isDark,
+            ProgressBarRenderer.accentFor(track?.art, p.isDark)
         )
     }
 
