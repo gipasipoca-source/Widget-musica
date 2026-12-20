@@ -238,6 +238,15 @@ object WidgetRenderer {
                 blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
                 Paint(Paint.FILTER_BITMAP_FLAG)
             )
+            // Sfumatura radiale: centro trasparente, bordi scuri al 40%
+            val edge = RadialGradient(
+                BG_SIZE / 2f, BG_SIZE / 2f, BG_SIZE * 0.72f,
+                intArrayOf(0x00000000, 0x00000000, 0x66000000),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
+                Paint().apply { shader = edge })
         }
         val veilAlpha = max(opacity / 100f, p.minVeil)
         val alpha = (veilAlpha * 255).roundToInt()
