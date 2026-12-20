@@ -9,18 +9,16 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
-import android.graphics.RectF
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.RemoteViews
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 object WidgetRenderer {
 
-    private const val BG_SIZE = 256      // risoluzione dello sfondo sfocato
+    private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
     private const val BLUR_SRC = 48     // immagine ridotta prima della sfocatura (veloce)
 
     private var bgKey: String? = null
@@ -71,38 +69,52 @@ object WidgetRenderer {
             R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
         )
         views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
-        applyColors(views, palette)
         views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
+        applyColors(views, palette)
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
-            views.setTextViewText(R.id.artist, "")
             views.setImageViewResource(R.id.btn_play, icon(R.drawable.ic_play, palette))
-            views.setImageViewResource(R.id.cover, R.drawable.ic_music_note)
             views.setTextViewText(R.id.time_current, "0:00")
             views.setTextViewText(R.id.time_total, "--:--")
             return views
         }
 
-        views.setTextViewText(R.id.title, track.title)
-        views.setTextViewText(R.id.artist, track.artist)
+        views.setTextViewText(R.id.title, titleLine(track))
         views.setImageViewResource(
             R.id.btn_play,
             icon(if (track.playing) R.drawable.ic_pause else R.drawable.ic_play, palette)
         )
-
-        val cover = track.art?.let { rounded(squareScaled(it, 240), 56f) }
-        if (cover != null) {
-            views.setImageViewBitmap(R.id.cover, cover)
-        } else {
-            views.setImageViewResource(R.id.cover, R.drawable.ic_music_note)
-        }
-
         val pos = track.positionMs()
         val dur = track.durationMs
         views.setTextViewText(R.id.time_current, format(pos))
         views.setTextViewText(R.id.time_total, if (dur > 0) format(dur) else "--:--")
         return views
+    }
+
+    /** "Titolo • Artista", oppure solo il titolo se manca l'artista. */
+    private fun titleLine(t: NowPlaying.Track): String =
+        if (t.artist.isBlank()) t.title else "${t.title} • ${t.artist}"
+
+    /** Colori del testo e delle icone secondo il tema. */
+    private fun applyColors(views: RemoteViews, p: AppTheme.Palette) {
+        views.setTextColor(R.id.title, p.primary)
+        views.setTextColor(R.id.time_current, p.secondary)
+        views.setTextColor(R.id.time_total, p.secondary)
+        views.setImageViewResource(R.id.btn_prev, icon(R.drawable.ic_skip_previous, p))
+        views.setImageViewResource(R.id.btn_next, icon(R.drawable.ic_skip_next, p))
+    }
+
+    /** Con tema chiaro si usano le icone scure. */
+    private fun icon(res: Int, p: AppTheme.Palette): Int {
+        if (p.isDark) return res
+        return when (res) {
+            R.drawable.ic_play -> R.drawable.ic_play_dark
+            R.drawable.ic_pause -> R.drawable.ic_pause_dark
+            R.drawable.ic_skip_previous -> R.drawable.ic_skip_previous_dark
+            R.drawable.ic_skip_next -> R.drawable.ic_skip_next_dark
+            else -> res
+        }
     }
 
     /** Barra animata alla larghezza attuale del widget. */
@@ -115,8 +127,8 @@ object WidgetRenderer {
         p: AppTheme.Palette
     ): Bitmap {
         val density = ctx.resources.displayMetrics.density
-        // Standard: padding 14dp per lato. Compatto: copertina a sinistra, padding 10dp
-        val widthDp = if (compact) minWidth - 20 - 12 - (minHeight - 20) else minWidth - 28
+        // Standard: padding 16dp per lato. Compatto: padding 10dp per lato
+        val widthDp = if (compact) minWidth - 20 else minWidth - 32
         val heightDp = if (compact) 22 else 28
         val fraction = if (track != null && track.durationMs > 0) {
             track.positionMs().toFloat() / track.durationMs
@@ -136,29 +148,7 @@ object WidgetRenderer {
         )
     }
 
-    /** Colori del testo e delle icone secondo il tema. */
-    private fun applyColors(views: RemoteViews, p: AppTheme.Palette) {
-        views.setTextColor(R.id.title, p.primary)
-        views.setTextColor(R.id.artist, p.secondary)
-        views.setTextColor(R.id.time_current, p.secondary)
-        views.setTextColor(R.id.time_total, p.secondary)
-        views.setImageViewResource(R.id.btn_prev, icon(R.drawable.ic_skip_previous, p))
-        views.setImageViewResource(R.id.btn_next, icon(R.drawable.ic_skip_next, p))
-    }
-
-    /** Con tema chiaro si usano le icone scure. */
-    private fun icon(res: Int, p: AppTheme.Palette): Int {
-        if (p.isDark) return res
-        return when (res) {
-            R.drawable.ic_play -> R.drawable.ic_play_dark
-            R.drawable.ic_pause -> R.drawable.ic_pause_dark
-            R.drawable.ic_skip_previous -> R.drawable.ic_skip_previous_dark
-            R.drawable.ic_skip_next -> R.drawable.ic_skip_next_dark
-            else -> res
-        }
-    }
-
-    /** Sfondo = copertina sfocata + velo con l'opacità scelta. Messo in cache. */
+    /** Sfondo = copertina sfocata + velo con l'opacità scelta (minimo nel tema chiaro). Messo in cache. */
     private fun background(art: Bitmap?, blur: Int, opacity: Int, p: AppTheme.Palette): Bitmap {
         val key = "${System.identityHashCode(art)}|$blur|$opacity|${p.isDark}"
         val cached = bgBitmap
@@ -177,7 +167,8 @@ object WidgetRenderer {
                 Paint(Paint.FILTER_BITMAP_FLAG)
             )
         }
-        val alpha = (opacity / 100f * 255).roundToInt()
+        val veilAlpha = max(opacity / 100f, p.minVeil)
+        val alpha = (veilAlpha * 255).roundToInt()
         canvas.drawColor(Color.argb(alpha, Color.red(p.veil), Color.green(p.veil), Color.blue(p.veil)))
 
         bgKey = key
@@ -191,18 +182,6 @@ object WidgetRenderer {
         val y = (src.height - side) / 2
         val crop = Bitmap.createBitmap(src, x, y, side, side)
         return Bitmap.createScaledBitmap(crop, size, size, true)
-    }
-
-    private fun rounded(src: Bitmap, radiusPx: Float): Bitmap {
-        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        canvas.drawRoundRect(
-            RectF(0f, 0f, src.width.toFloat(), src.height.toFloat()), radiusPx, radiusPx, paint
-        )
-        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-        canvas.drawBitmap(src, 0f, 0f, paint)
-        return out
     }
 
     /** Sfocatura a scatola separabile, eseguita più volte per un risultato morbido. */

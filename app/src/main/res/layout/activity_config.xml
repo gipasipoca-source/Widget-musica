@@ -109,18 +109,77 @@
             android:thumb="@drawable/slider_thumb"
             android:splitTrack="false" />
 
-        <Button
-            android:id="@+id/btn_theme"
-            android:layout_width="match_parent"
+        <!-- Aspetto: selettore a pillola come nelle impostazioni di sistema -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="@string/theme_button" />
+            android:tag="primary"
+            android:text="@string/theme_section"
+            android:textColor="#FFFFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/theme_group"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/theme_0"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/theme_auto"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/theme_1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/theme_light"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/theme_2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/theme_dark"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/theme_3"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/theme_amoled"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/theme_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:tag="secondary"
+            android:text="@string/theme_hint"
+            android:textColor="#99FFFFFF"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btn_tap_app"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="32dp"
             android:text="@string/tap_default" />
 
         <Button

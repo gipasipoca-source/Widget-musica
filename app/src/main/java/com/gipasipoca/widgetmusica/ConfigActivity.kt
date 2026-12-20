@@ -4,7 +4,10 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
@@ -18,6 +21,7 @@ import android.widget.TextView
 class ConfigActivity : Activity() {
 
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private val themeIds = intArrayOf(R.id.theme_0, R.id.theme_1, R.id.theme_2, R.id.theme_3)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +36,6 @@ class ConfigActivity : Activity() {
         val blurBar = findViewById<SeekBar>(R.id.seek_blur)
         val opacityValue = findViewById<TextView>(R.id.value_opacity)
         val blurValue = findViewById<TextView>(R.id.value_blur)
-        val themeButton = findViewById<Button>(R.id.btn_theme)
         val tapButton = findViewById<Button>(R.id.btn_tap_app)
 
         opacityBar.progress = Prefs.opacity(this)
@@ -56,9 +59,14 @@ class ConfigActivity : Activity() {
         opacityBar.setOnSeekBarChangeListener(listener)
         blurBar.setOnSeekBarChangeListener(listener)
 
+        themeIds.forEachIndexed { index, id ->
+            findViewById<TextView>(id).setOnClickListener {
+                Prefs.saveTheme(this, index)
+                applyTheme()
+                WidgetRenderer.updateAll(applicationContext)
+            }
+        }
         applyTheme()
-        updateThemeLabel(themeButton)
-        themeButton.setOnClickListener { pickTheme(themeButton) }
 
         updateTapLabel(tapButton)
         tapButton.setOnClickListener { pickTapApp(tapButton) }
@@ -72,43 +80,57 @@ class ConfigActivity : Activity() {
         }
     }
 
-    private fun themeNames(): Array<String> = arrayOf(
-        getString(R.string.theme_auto),
-        getString(R.string.theme_light),
-        getString(R.string.theme_dark),
-        getString(R.string.theme_amoled)
-    )
-
-    /** Sceglie automatico, chiaro, scuro o AMOLED e aggiorna app e widget. */
-    private fun pickTheme(button: Button) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.theme_title)
-            .setItems(themeNames()) { _, which ->
-                Prefs.saveTheme(this, which)
-                applyTheme()
-                updateThemeLabel(button)
-                WidgetRenderer.updateAll(applicationContext)
-            }
-            .show()
-    }
-
-    private fun updateThemeLabel(button: Button) {
-        button.text = getString(R.string.theme_button, themeNames()[Prefs.theme(this)])
-    }
-
-    /** Colora sfondo, testi e binari dei cursori secondo il tema scelto. */
+    /** Colora la schermata, la barra di stato e i controlli secondo il tema scelto. */
     private fun applyTheme() {
         val p = AppTheme.resolve(this)
         val root = findViewById<View>(R.id.root)
         root.setBackgroundColor(p.appBg)
+        window.statusBarColor = p.appBg
+        window.navigationBarColor = p.appBg
+        window.decorView.systemUiVisibility =
+            if (p.isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         paint(root, p)
         tintTrack(findViewById(R.id.seek_opacity), p)
         tintTrack(findViewById(R.id.seek_blur), p)
+        updateThemeControl(p)
     }
+
+    /** Selettore a pillola: la voce scelta ha una pillola chiara o scura, le altre sono grigie. */
+    private fun updateThemeControl(p: AppTheme.Palette) {
+        val density = resources.displayMetrics.density
+        val selected = Prefs.theme(this)
+        findViewById<View>(R.id.theme_group).background = roundRect(p.button, 28 * density)
+        themeIds.forEachIndexed { index, id ->
+            val view = findViewById<TextView>(id)
+            val isSelected = index == selected
+            view.background = if (isSelected) {
+                roundRect(if (p.isDark) 0xFF0E0E10.toInt() else Color.WHITE, 24 * density)
+            } else {
+                null
+            }
+            view.setTextColor(
+                when {
+                    !isSelected -> 0xFF8E8E93.toInt()
+                    p.isDark -> Color.WHITE
+                    else -> 0xFF1C1C1E.toInt()
+                }
+            )
+            view.typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+    }
+
+    private fun roundRect(color: Int, radiusPx: Float): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radiusPx
+        }
 
     private fun paint(v: View, p: AppTheme.Palette) {
         when (v) {
-            is Button -> v.setTextColor(p.primary)
+            is Button -> {
+                v.setTextColor(p.primary)
+                v.background = roundRect(p.button, 28 * resources.displayMetrics.density)
+            }
             is TextView -> when (v.tag) {
                 "primary" -> v.setTextColor(p.primary)
                 "secondary" -> v.setTextColor(p.secondary)

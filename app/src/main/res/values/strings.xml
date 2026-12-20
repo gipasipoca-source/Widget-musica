@@ -16,6 +16,7 @@
     <string name="theme_auto">Automatico</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
-    <string name="theme_amoled">AMOLED</string>
-    <string name="theme_button">Tema: %1$s</string>
+    <string name="theme_amoled">Amoled</string>
+    <string name="theme_section">Aspetto</string>
+    <string name="theme_hint">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</string>
 </resources>

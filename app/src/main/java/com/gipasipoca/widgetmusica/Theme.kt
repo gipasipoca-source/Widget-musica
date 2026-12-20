@@ -19,7 +19,9 @@ object AppTheme {
         val primary: Int,     // testo principale
         val secondary: Int,   // testo secondario
         val track: Int,       // binario non riempito dei cursori
-        val veil: Int,        // colore del velo sopra la copertina sfocata
+        val button: Int,      // sfondo dei pulsanti
+        val veil: Int,        // colore del velo sopra la copertina
+        val minVeil: Float,   // velo minimo: nel tema chiaro garantisce leggibilità
         val noArt: Int        // sfondo quando non c'è copertina
     )
 
@@ -31,15 +33,18 @@ object AppTheme {
             else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
         }
+        val amoled = mode == AMOLED
         return if (dark) {
             Palette(
                 isDark = true,
-                appBg = if (mode == AMOLED) Color.BLACK else 0xFF161618.toInt(),
+                appBg = if (amoled) Color.BLACK else 0xFF161618.toInt(),
                 primary = Color.WHITE,
                 secondary = 0xB3FFFFFF.toInt(),
                 track = 0xFF2C2C31.toInt(),
+                button = if (amoled) 0xFF1C1C1E.toInt() else 0xFF2C2C2E.toInt(),
                 veil = Color.BLACK,
-                noArt = Color.rgb(70, 70, 76)
+                minVeil = 0f,
+                noArt = if (amoled) Color.BLACK else Color.rgb(70, 70, 76)
             )
         } else {
             Palette(
@@ -48,7 +53,9 @@ object AppTheme {
                 primary = 0xFF1C1C1E.toInt(),
                 secondary = 0xB31C1C1E.toInt(),
                 track = 0xFFD1D1D6.toInt(),
+                button = 0xFFDDDDE3.toInt(),
                 veil = Color.WHITE,
+                minVeil = 0.7f,
                 noArt = Color.rgb(220, 220, 226)
             )
         }

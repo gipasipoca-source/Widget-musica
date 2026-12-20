@@ -82,7 +82,7 @@ class MediaListenerService : NotificationListenerService() {
         NowPlaying.update(applicationContext, c?.metadata, c?.playbackState)
         WidgetRenderer.updateAll(applicationContext)
         if (c?.playbackState?.state == PlaybackState.STATE_PLAYING) {
-            handler.postDelayed(ticker, 150)  // circa 6 fotogrammi al secondo
+            handler.postDelayed(ticker, 120)  // circa 8 aggiornamenti al secondo
         }
     }
 }
