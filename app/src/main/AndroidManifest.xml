@@ -43,7 +43,6 @@
 
         <activity
             android:name=".ConfigActivity"
-            android:theme="@android:style/Theme.DeviceDefault.DayNight.NoActionBar"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
