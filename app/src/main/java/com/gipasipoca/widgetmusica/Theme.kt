@@ -25,8 +25,13 @@ object AppTheme {
         val noArt: Int        // sfondo quando non c'è copertina
     )
 
-    fun resolve(ctx: Context): Palette {
-        val mode = Prefs.theme(ctx)
+    /** Tema scelto nell'app: usato dalla schermata di configurazione. */
+    fun resolve(ctx: Context): Palette = resolveFor(ctx, Prefs.theme(ctx))
+
+    /** Tema del sistema (chiaro/scuro di Android): usato dal widget, indipendente dall'app. */
+    fun resolveSystem(ctx: Context): Palette = resolveFor(ctx, AUTO)
+
+    private fun resolveFor(ctx: Context, mode: Int): Palette {
         val dark = when (mode) {
             LIGHT -> false
             DARK, AMOLED -> true
