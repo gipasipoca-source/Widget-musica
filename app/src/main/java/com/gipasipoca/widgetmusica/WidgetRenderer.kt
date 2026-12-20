@@ -72,7 +72,8 @@ object WidgetRenderer {
         views.setOnClickPendingIntent(
             R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
         )
-        views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
+        // Niente copertina come sfondo: fondo scuro uniforme. Il colore della copertina resta per barra e pulsante.
+        views.setImageViewBitmap(R.id.bg, background(null, blur, opacity, palette))
         views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
         val accent = ProgressBarRenderer.accentFor(track?.art, palette.isDark)
         views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
