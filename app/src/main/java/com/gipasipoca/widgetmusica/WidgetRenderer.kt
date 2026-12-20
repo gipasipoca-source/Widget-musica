@@ -23,7 +23,7 @@ object WidgetRenderer {
     private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
     private const val BLUR_SRC = 96     // immagine ridotta prima della sfocatura: più alta = meno pixelata
     private const val FIXED_OPACITY = 15  // velo fisso sullo sfondo (%): copertina ben visibile
-    private const val FIXED_BLUR = 10     // sfocatura fissa dello sfondo (%): leggera, copertina riconoscibile
+    private const val FIXED_BLUR = 0      // sfocatura fissa dello sfondo (%): 0 = copertina nitida
 
     private var bgKey: String? = null
     private var bgBitmap: Bitmap? = null
@@ -72,8 +72,7 @@ object WidgetRenderer {
         views.setOnClickPendingIntent(
             R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
         )
-        // Niente copertina come sfondo: fondo scuro uniforme. Il colore della copertina resta per barra e pulsante.
-        views.setImageViewBitmap(R.id.bg, background(null, blur, opacity, palette))
+        views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
         views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
         val accent = ProgressBarRenderer.accentFor(track?.art, palette.isDark)
         views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
@@ -217,9 +216,10 @@ object WidgetRenderer {
         if (art == null) {
             canvas.drawColor(p.noArt)
         } else {
-            val small = squareScaled(art, BLUR_SRC)
-            val radius = (blur / 100f * 20f).roundToInt()  // raggio raddoppiato per la risoluzione doppia
-            val blurred = boxBlur(small, radius, passes = 3)
+            val radius = (blur / 100f * 20f).roundToInt()
+            // Senza sfocatura la copertina va disegnata a piena risoluzione (niente pixelatura)
+            val blurred = if (radius <= 0) squareScaled(art, BG_SIZE)
+                else boxBlur(squareScaled(art, BLUR_SRC), radius, passes = 3)
             canvas.drawBitmap(
                 blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
                 Paint(Paint.FILTER_BITMAP_FLAG)
