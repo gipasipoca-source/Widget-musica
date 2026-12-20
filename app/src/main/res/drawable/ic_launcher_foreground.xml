@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nota musicale doppia bianca, dentro l'area sicura (72dp su 108dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M31,72 a11,9 0 1,0 22,0 a11,9 0 1,0 -22,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M59,64 a11,9 0 1,0 22,0 a11,9 0 1,0 -22,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M51,36 L54,36 L54,72 L51,72 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M79,28 L82,28 L82,64 L79,64 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M51,36 L82,28 L82,38 L51,46 Z" />
+</vector>
