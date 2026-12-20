@@ -24,15 +24,15 @@ class ConfigActivity : Activity() {
 
         val opacityBar = findViewById<SeekBar>(R.id.seek_opacity)
         val blurBar = findViewById<SeekBar>(R.id.seek_blur)
-        val opacityLabel = findViewById<TextView>(R.id.label_opacity)
-        val blurLabel = findViewById<TextView>(R.id.label_blur)
+        val opacityValue = findViewById<TextView>(R.id.value_opacity)
+        val blurValue = findViewById<TextView>(R.id.value_blur)
 
         opacityBar.progress = Prefs.opacity(this)
         blurBar.progress = Prefs.blur(this)
 
         fun applyChanges() {
-            opacityLabel.text = getString(R.string.opacity_label, opacityBar.progress)
-            blurLabel.text = getString(R.string.blur_label, blurBar.progress)
+            opacityValue.text = "${opacityBar.progress}%"
+            blurValue.text = "${blurBar.progress}%"
             Prefs.save(this, opacityBar.progress, blurBar.progress)
             WidgetRenderer.updateAll(applicationContext)  // anteprima in tempo reale
         }

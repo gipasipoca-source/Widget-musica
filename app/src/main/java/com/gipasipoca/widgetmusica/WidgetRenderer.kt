@@ -13,6 +13,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Bundle
 import android.widget.RemoteViews
 import kotlin.math.roundToInt
 
@@ -27,11 +28,20 @@ object WidgetRenderer {
     fun updateAll(ctx: Context) {
         val mgr = AppWidgetManager.getInstance(ctx)
         val ids = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetProvider::class.java))
-        if (ids.isNotEmpty()) mgr.updateAppWidget(ids, render(ctx))
+        for (id in ids) {
+            mgr.updateAppWidget(id, render(ctx, mgr.getAppWidgetOptions(id)))
+        }
     }
 
-    fun render(ctx: Context): RemoteViews {
-        val views = RemoteViews(ctx.packageName, R.layout.widget_music)
+    /** Sceglie il layout in base alla dimensione attuale del widget (dp). */
+    fun render(ctx: Context, options: Bundle? = null): RemoteViews {
+        val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) ?: 250
+        val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180) ?: 180
+        val compact = minWidth < 250 || minHeight < 180
+        val views = RemoteViews(
+            ctx.packageName,
+            if (compact) R.layout.widget_compact else R.layout.widget_music
+        )
         val track = NowPlaying.track
         val opacity = Prefs.opacity(ctx)
         val blur = Prefs.blur(ctx)

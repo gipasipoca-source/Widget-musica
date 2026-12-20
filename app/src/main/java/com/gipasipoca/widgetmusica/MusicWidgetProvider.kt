@@ -6,11 +6,26 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.media.session.PlaybackState
+import android.os.Bundle
 
 class MusicWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        appWidgetManager.updateAppWidget(appWidgetIds, WidgetRenderer.render(context))
+        for (id in appWidgetIds) {
+            appWidgetManager.updateAppWidget(
+                id, WidgetRenderer.render(context, appWidgetManager.getAppWidgetOptions(id))
+            )
+        }
+    }
+
+    /** Ridisegna il widget quando l'utente lo ridimensiona. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        appWidgetManager.updateAppWidget(appWidgetId, WidgetRenderer.render(context, newOptions))
     }
 
     /** Gestisce i tap sui pulsanti del widget e li inoltra alla sessione attiva. */
