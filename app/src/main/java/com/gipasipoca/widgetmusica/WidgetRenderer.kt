@@ -84,6 +84,10 @@ object WidgetRenderer {
         views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
         applyColors(views, palette)
         views.setTextViewText(R.id.device, outputName(ctx))
+        // Icone avanti e indietro: colore secondario della copertina
+        val secondary = ProgressBarRenderer.secondaryFor(track?.art, palette.isDark)
+        views.setInt(R.id.btn_prev, "setColorFilter", secondary)
+        views.setInt(R.id.btn_next, "setColorFilter", secondary)
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
