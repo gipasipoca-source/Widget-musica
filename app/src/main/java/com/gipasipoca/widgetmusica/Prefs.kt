@@ -7,6 +7,14 @@ object Prefs {
     private const val KEY_OPACITY = "opacity"
     private const val KEY_BLUR = "blur"
     private const val KEY_TAP_PACKAGE = "tap_package"
+    private const val KEY_THEME = "theme"
+
+    /** Tema: vedi AppTheme (AUTO, LIGHT, DARK, AMOLED). */
+    fun theme(ctx: Context): Int = prefs(ctx).getInt(KEY_THEME, AppTheme.AUTO)
+
+    fun saveTheme(ctx: Context, mode: Int) {
+        prefs(ctx).edit().putInt(KEY_THEME, mode).apply()
+    }
 
     /** Pacchetto dell'app da aprire al tocco del widget; null = configurazione. */
     fun tapPackage(ctx: Context): String? = prefs(ctx).getString(KEY_TAP_PACKAGE, null)

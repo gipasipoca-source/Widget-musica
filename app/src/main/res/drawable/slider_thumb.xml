@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Alone blu esterno -->
-    <item android:width="40dp" android:height="40dp">
+    <!-- Cerchio blu esterno, alto quanto la barra -->
+    <item android:width="30dp" android:height="30dp">
         <shape android:shape="oval">
             <solid android:color="#FF3D8EFF" />
         </shape>
     </item>
-    <!-- Cerchio bianco centrale -->
+    <!-- Cerchio bianco centrale: sopra ci viene disegnato il valore -->
     <item
-        android:width="26dp"
-        android:height="26dp"
+        android:width="22dp"
+        android:height="22dp"
         android:gravity="center">
         <shape android:shape="oval">
             <solid android:color="#FFFFFFFF" />

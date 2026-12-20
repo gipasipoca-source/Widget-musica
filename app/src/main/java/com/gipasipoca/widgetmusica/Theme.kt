@@ -1,0 +1,56 @@
+package com.gipasipoca.widgetmusica
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+
+/** Tema scelto dall'utente: automatico (segue il sistema), chiaro, scuro o AMOLED. */
+object AppTheme {
+    const val AUTO = 0
+    const val LIGHT = 1
+    const val DARK = 2
+    const val AMOLED = 3
+
+    const val ACCENT = 0xFF3D8EFF.toInt()
+
+    class Palette(
+        val isDark: Boolean,
+        val appBg: Int,       // sfondo della schermata di configurazione
+        val primary: Int,     // testo principale
+        val secondary: Int,   // testo secondario
+        val track: Int,       // binario non riempito dei cursori
+        val veil: Int,        // colore del velo sopra la copertina sfocata
+        val noArt: Int        // sfondo quando non c'è copertina
+    )
+
+    fun resolve(ctx: Context): Palette {
+        val mode = Prefs.theme(ctx)
+        val dark = when (mode) {
+            LIGHT -> false
+            DARK, AMOLED -> true
+            else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        }
+        return if (dark) {
+            Palette(
+                isDark = true,
+                appBg = if (mode == AMOLED) Color.BLACK else 0xFF161618.toInt(),
+                primary = Color.WHITE,
+                secondary = 0xB3FFFFFF.toInt(),
+                track = 0xFF2C2C31.toInt(),
+                veil = Color.BLACK,
+                noArt = Color.rgb(70, 70, 76)
+            )
+        } else {
+            Palette(
+                isDark = false,
+                appBg = 0xFFF2F2F7.toInt(),
+                primary = 0xFF1C1C1E.toInt(),
+                secondary = 0xB31C1C1E.toInt(),
+                track = 0xFFD1D1D6.toInt(),
+                veil = Color.WHITE,
+                noArt = Color.rgb(220, 220, 226)
+            )
+        }
+    }
+}

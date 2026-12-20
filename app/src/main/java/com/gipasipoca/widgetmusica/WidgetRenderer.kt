@@ -45,6 +45,7 @@ object WidgetRenderer {
         val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) ?: 250
         val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180) ?: 180
         val compact = minWidth < 250 || minHeight < 180
+        val palette = AppTheme.resolve(ctx)
         val views = RemoteViews(
             ctx.packageName,
             if (compact) R.layout.widget_compact else R.layout.widget_music
@@ -68,12 +69,13 @@ object WidgetRenderer {
         views.setOnClickPendingIntent(
             R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
         )
-        views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity))
+        views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
+        applyColors(views, palette)
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
             views.setTextViewText(R.id.artist, "")
-            views.setImageViewResource(R.id.btn_play, R.drawable.ic_play)
+            views.setImageViewResource(R.id.btn_play, icon(R.drawable.ic_play, palette))
             views.setImageViewResource(R.id.cover, R.drawable.ic_music_note)
             views.setProgressBar(R.id.progress, 1000, 0, false)
             views.setTextViewText(R.id.time_current, "0:00")
@@ -82,10 +84,11 @@ object WidgetRenderer {
         }
 
         views.setTextViewText(R.id.title, track.title)
-        views.setImageViewResource(
-            R.id.btn_play, if (track.playing) R.drawable.ic_pause else R.drawable.ic_play
-        )
         views.setTextViewText(R.id.artist, track.artist)
+        views.setImageViewResource(
+            R.id.btn_play,
+            icon(if (track.playing) R.drawable.ic_pause else R.drawable.ic_play, palette)
+        )
 
         val cover = track.art?.let { rounded(squareScaled(it, 240), 56f) }
         if (cover != null) {
@@ -103,16 +106,38 @@ object WidgetRenderer {
         return views
     }
 
-    /** Sfondo = copertina sfocata + velo nero con l'opacità scelta. Messo in cache. */
-    private fun background(art: Bitmap?, blur: Int, opacity: Int): Bitmap {
-        val key = "${System.identityHashCode(art)}|$blur|$opacity"
+    /** Colori del testo e delle icone secondo il tema. */
+    private fun applyColors(views: RemoteViews, p: AppTheme.Palette) {
+        views.setTextColor(R.id.title, p.primary)
+        views.setTextColor(R.id.artist, p.secondary)
+        views.setTextColor(R.id.time_current, p.secondary)
+        views.setTextColor(R.id.time_total, p.secondary)
+        views.setImageViewResource(R.id.btn_prev, icon(R.drawable.ic_skip_previous, p))
+        views.setImageViewResource(R.id.btn_next, icon(R.drawable.ic_skip_next, p))
+    }
+
+    /** Con tema chiaro si usano le icone scure. */
+    private fun icon(res: Int, p: AppTheme.Palette): Int {
+        if (p.isDark) return res
+        return when (res) {
+            R.drawable.ic_play -> R.drawable.ic_play_dark
+            R.drawable.ic_pause -> R.drawable.ic_pause_dark
+            R.drawable.ic_skip_previous -> R.drawable.ic_skip_previous_dark
+            R.drawable.ic_skip_next -> R.drawable.ic_skip_next_dark
+            else -> res
+        }
+    }
+
+    /** Sfondo = copertina sfocata + velo con l'opacità scelta. Messo in cache. */
+    private fun background(art: Bitmap?, blur: Int, opacity: Int, p: AppTheme.Palette): Bitmap {
+        val key = "${System.identityHashCode(art)}|$blur|$opacity|${p.isDark}"
         val cached = bgBitmap
         if (key == bgKey && cached != null) return cached
 
         val out = Bitmap.createBitmap(BG_SIZE, BG_SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         if (art == null) {
-            canvas.drawColor(Color.rgb(70, 70, 76))
+            canvas.drawColor(p.noArt)
         } else {
             val small = squareScaled(art, BLUR_SRC)
             val radius = (blur / 100f * 10f).roundToInt()
@@ -122,7 +147,8 @@ object WidgetRenderer {
                 Paint(Paint.FILTER_BITMAP_FLAG)
             )
         }
-        canvas.drawColor(Color.argb((opacity / 100f * 255).roundToInt(), 0, 0, 0))
+        val alpha = (opacity / 100f * 255).roundToInt()
+        canvas.drawColor(Color.argb(alpha, Color.red(p.veil), Color.green(p.veil), Color.blue(p.veil)))
 
         bgKey = key
         bgBitmap = out

@@ -12,4 +12,10 @@
     <string name="tap_app_button">App al tocco: %1$s</string>
     <string name="tap_app_title">Scegli l\'app da aprire</string>
     <string name="tap_none">Configurazione widget</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_auto">Automatico</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="theme_button">Tema: %1$s</string>
 </resources>
