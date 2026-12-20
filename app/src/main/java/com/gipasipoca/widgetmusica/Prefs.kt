@@ -8,6 +8,14 @@ object Prefs {
     private const val KEY_BLUR = "blur"
     private const val KEY_TAP_PACKAGE = "tap_package"
     private const val KEY_THEME = "theme"
+    private const val KEY_ASKED_ACCESS = "asked_access"
+
+    /** Vero se la richiesta di accesso alle notifiche è già stata mostrata al primo avvio. */
+    fun askedAccess(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ASKED_ACCESS, false)
+
+    fun markAskedAccess(ctx: Context) {
+        prefs(ctx).edit().putBoolean(KEY_ASKED_ACCESS, true).apply()
+    }
 
     /** Tema: vedi AppTheme (AUTO, LIGHT, DARK, AMOLED). */
     fun theme(ctx: Context): Int = prefs(ctx).getInt(KEY_THEME, AppTheme.AUTO)

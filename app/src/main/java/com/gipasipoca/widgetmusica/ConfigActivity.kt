@@ -23,6 +23,12 @@ class ConfigActivity : Activity() {
         setContentView(R.layout.activity_config)
         actionBar?.hide()  // niente barra del titolo nera
 
+        // Primo avvio: chiede l'accesso alle notifiche (Android non lo concede con un popup, si apre la pagina)
+        if (!Prefs.askedAccess(this) && !notificationAccessEnabled()) {
+            Prefs.markAskedAccess(this)
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+
         widgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID
         )
@@ -41,14 +47,16 @@ class ConfigActivity : Activity() {
         updateTapLabel(tapButton)
         tapButton.setOnClickListener { pickTapApp(tapButton) }
 
-        findViewById<Button>(R.id.btn_access).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
         findViewById<Button>(R.id.btn_done).setOnClickListener {
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
             finish()
         }
     }
+
+    /** Vero se l'app ha già l'accesso alle notifiche (servizio di ascolto abilitato). */
+    private fun notificationAccessEnabled(): Boolean =
+        Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+            ?.contains(packageName) == true
 
     /** Colora la schermata, la barra di stato e i controlli secondo il tema scelto. */
     private fun applyTheme() {

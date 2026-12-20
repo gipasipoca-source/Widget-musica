@@ -94,13 +94,6 @@
             android:text="@string/tap_default" />
 
         <Button
-            android:id="@+id/btn_access"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/grant_access" />
-
-        <Button
             android:id="@+id/btn_done"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
