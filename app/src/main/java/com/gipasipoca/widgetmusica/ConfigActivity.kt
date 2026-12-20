@@ -32,7 +32,8 @@ class ConfigActivity : Activity() {
         widgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID
         )
-        setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
+        // Senza pulsante "Fatto" il widget è confermato subito: si chiude con il tasto indietro
+        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
 
         themeIds.forEachIndexed { index, id ->
             findViewById<TextView>(id).setOnClickListener {
@@ -47,10 +48,6 @@ class ConfigActivity : Activity() {
         updateTapLabel(tapButton)
         tapButton.setOnClickListener { pickTapApp(tapButton) }
 
-        findViewById<Button>(R.id.btn_done).setOnClickListener {
-            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
-            finish()
-        }
     }
 
     /** Vero se l'app ha già l'accesso alle notifiche (servizio di ascolto abilitato). */
