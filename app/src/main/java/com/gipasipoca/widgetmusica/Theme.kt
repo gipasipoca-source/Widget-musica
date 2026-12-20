@@ -25,6 +25,16 @@ object AppTheme {
         val noArt: Int        // sfondo quando non c'è copertina
     )
 
+    /** Colori fissi della barra: indice 0 non usato (= copertina). */
+    val BAR_COLORS = intArrayOf(
+        0,
+        0xFF3D8EFF.toInt(),  // blu
+        0xFF30D158.toInt(),  // verde
+        0xFFFF375F.toInt(),  // rosa
+        0xFFBF5AF2.toInt(),  // viola
+        0xFFFF9F0A.toInt()   // arancio
+    )
+
     /** Tema scelto nell'app: usato dalla schermata di configurazione. */
     fun resolve(ctx: Context): Palette = resolveFor(ctx, Prefs.theme(ctx))
 

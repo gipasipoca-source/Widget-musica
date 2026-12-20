@@ -115,46 +115,46 @@
         <LinearLayout
             android:id="@+id/bar_group"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:orientation="horizontal"
-            android:padding="4dp">
+            android:gravity="center"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/bar_0"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/bar_cover"
-                android:textSize="15sp" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
 
             <TextView
                 android:id="@+id/bar_1"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/bar_blue"
-                android:textSize="15sp" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
 
             <TextView
                 android:id="@+id/bar_2"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/bar_green"
-                android:textSize="15sp" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
 
             <TextView
                 android:id="@+id/bar_3"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/bar_pink"
-                android:textSize="15sp" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/bar_4"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/bar_5"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
         </LinearLayout>
 
         <Button

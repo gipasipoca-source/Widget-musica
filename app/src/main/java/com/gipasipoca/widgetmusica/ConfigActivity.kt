@@ -20,7 +20,7 @@ class ConfigActivity : Activity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private val themeIds = intArrayOf(R.id.theme_0, R.id.theme_1, R.id.theme_2, R.id.theme_3)
     private val bgIds = intArrayOf(R.id.bg_0, R.id.bg_1, R.id.bg_2)
-    private val barIds = intArrayOf(R.id.bar_0, R.id.bar_1, R.id.bar_2, R.id.bar_3)
+    private val barIds = intArrayOf(R.id.bar_0, R.id.bar_1, R.id.bar_2, R.id.bar_3, R.id.bar_4, R.id.bar_5)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,7 +89,7 @@ class ConfigActivity : Activity() {
         paint(root, p)
         styleSegments(R.id.theme_group, themeIds, Prefs.theme(this), p)
         styleSegments(R.id.bg_group, bgIds, Prefs.bgMode(this), p)
-        styleSegments(R.id.bar_group, barIds, Prefs.barMode(this), p)
+        styleSwatches(barIds, Prefs.barMode(this), p)
         updateStatus()
         renderPreview()
     }
@@ -137,6 +137,24 @@ class ConfigActivity : Activity() {
                 }
             )
             view.typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+    }
+
+    /** Cerchi colorati: quello selezionato ha un bordo. Il primo, "Copertina", è una sfumatura. */
+    private fun styleSwatches(ids: IntArray, selected: Int, p: AppTheme.Palette) {
+        val density = resources.displayMetrics.density
+        ids.forEachIndexed { index, id ->
+            val fill = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+            if (index == 0) {
+                fill.orientation = GradientDrawable.Orientation.TL_BR
+                fill.colors = intArrayOf(0xFFF5B041.toInt(), 0xFF8E44AD.toInt())
+            } else {
+                fill.setColor(AppTheme.BAR_COLORS[index])
+            }
+            if (index == selected) {
+                fill.setStroke((3 * density).toInt(), if (p.isDark) 0xFFFFFFFF.toInt() else 0xFF1C1C1E.toInt())
+            }
+            findViewById<TextView>(id).background = fill
         }
     }
 

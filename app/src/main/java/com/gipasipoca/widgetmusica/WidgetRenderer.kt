@@ -103,13 +103,10 @@ object WidgetRenderer {
      */
     /** Colore d'accento: dalla copertina oppure blu fisso, secondo la scelta. */
     private fun accentOf(ctx: Context, track: NowPlaying.Track?, p: AppTheme.Palette): Int =
-        when (Prefs.barMode(ctx)) {
-            // 0 = copertina; 1..3 = colori fissi scelti per la barra
-            1 -> 0xFF3D8EFF.toInt()  // blu
-            2 -> 0xFF30D158.toInt()  // verde
-            3 -> 0xFFFF375F.toInt()  // rosa
-            else -> ProgressBarRenderer.accentFor(track?.art, p.isDark)
-        }
+        // 0 = copertina; 1..n = colori fissi della tavolozza
+        val mode = Prefs.barMode(ctx)
+        if (mode in 1 until AppTheme.BAR_COLORS.size) AppTheme.BAR_COLORS[mode]
+        else ProgressBarRenderer.accentFor(track?.art, p.isDark)
 
     private var pillKey = ""
     private var pillBitmap: Bitmap? = null
@@ -241,7 +238,7 @@ object WidgetRenderer {
             // Sfumatura radiale: centro trasparente, bordi scuri al 40%
             val edge = RadialGradient(
                 BG_SIZE / 2f, BG_SIZE / 2f, BG_SIZE * 0.72f,
-                intArrayOf(0x00000000, 0x00000000, 0x66000000),
+                intArrayOf(0x00000000, 0x00000000, 0x99000000.toInt()),
                 floatArrayOf(0f, 0.5f, 1f),
                 Shader.TileMode.CLAMP
             )
