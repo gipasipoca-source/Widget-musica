@@ -104,7 +104,7 @@ object WidgetRenderer {
 
     private fun playPill(ctx: Context, compact: Boolean, playing: Boolean, accent: Int): Bitmap {
         val density = ctx.resources.displayMetrics.density
-        val widthDp = if (compact) 112f else 124f
+        val widthDp = if (compact) 112f else 116f
         val heightDp = if (compact) 44f else 52f
         val w = (widthDp * density).roundToInt()
         val h = (heightDp * density).roundToInt()
