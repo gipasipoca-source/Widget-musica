@@ -84,10 +84,6 @@ object WidgetRenderer {
         }
 
         views.setTextViewText(R.id.title, titleLine(track))
-        views.setImageViewResource(
-            R.id.btn_play,
-            icon(if (track.playing) R.drawable.ic_pause else R.drawable.ic_play, palette)
-        )
         val pos = track.positionMs()
         val dur = track.durationMs
         views.setTextViewText(R.id.time_current, format(pos))
