@@ -3,21 +3,17 @@ package com.gipasipoca.widgetmusica
 import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.view.Gravity
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.provider.Settings
-import android.service.notification.NotificationListenerService
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
 
 class ConfigActivity : Activity() {
 
@@ -65,8 +61,6 @@ class ConfigActivity : Activity() {
         val tapButton = findViewById<Button>(R.id.btn_tap_app)
         updateTapLabel(tapButton)
         tapButton.setOnClickListener { pickTapApp(tapButton) }
-
-        findViewById<Button>(R.id.btn_reconnect).setOnClickListener { reconnect() }
 
         findViewById<TextView>(R.id.info_body).text = getString(R.string.info_body, versionName())
         refresh()
@@ -172,24 +166,6 @@ class ConfigActivity : Activity() {
     private fun notificationAccessEnabled(): Boolean =
         Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
             ?.contains(packageName) == true
-
-    /** Ricollega il servizio di ascolto, oppure apre la pagina dell'accesso se manca. */
-    private fun reconnect() {
-        if (notificationAccessEnabled()) {
-            val cn = ComponentName(this, MediaListenerService::class.java)
-            // Spegne e riaccende il servizio: il sistema lo ricollega alle sessioni multimediali
-            packageManager.setComponentEnabledSetting(
-                cn, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP
-            )
-            packageManager.setComponentEnabledSetting(
-                cn, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
-            )
-            NotificationListenerService.requestRebind(cn)
-            Toast.makeText(this, R.string.reconnect_done, Toast.LENGTH_SHORT).show()
-        } else {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
-    }
 
     private fun versionName(): String =
         try {
