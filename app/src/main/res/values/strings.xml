@@ -38,5 +38,5 @@
     <string name="btn_reconnect">Ricollega il servizio</string>
     <string name="reconnect_done">Ricollegamento richiesto</string>
     <string name="info_section">Informazioni</string>
-    <string name="info_body">Versione %1$s\nAggiungi il widget dalla schermata home. Il tocco sul widget apre l\'app scelta qui sopra. Il widget resta sempre scuro.</string>
+    <string name="info_body">Versione %1$s\nAggiungi il widget dalla schermata home. Il tocco sul widget apre l\'app scelta qui sopra.</string>
 </resources>
