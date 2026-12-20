@@ -4,18 +4,13 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
-import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.SeekBar
 import android.widget.TextView
 
 class ConfigActivity : Activity() {
@@ -33,33 +28,6 @@ class ConfigActivity : Activity() {
         )
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
 
-        val opacityBar = findViewById<SeekBar>(R.id.seek_opacity)
-        val blurBar = findViewById<SeekBar>(R.id.seek_blur)
-        val opacityValue = findViewById<TextView>(R.id.value_opacity)
-        val blurValue = findViewById<TextView>(R.id.value_blur)
-        val tapButton = findViewById<Button>(R.id.btn_tap_app)
-
-        opacityBar.progress = Prefs.opacity(this)
-        blurBar.progress = Prefs.blur(this)
-
-        fun applyChanges() {
-            opacityValue.text = "${opacityBar.progress}%"
-            blurValue.text = "${blurBar.progress}%"
-            Prefs.save(this, opacityBar.progress, blurBar.progress)
-            WidgetRenderer.updateAll(applicationContext)  // anteprima in tempo reale
-        }
-        applyChanges()
-
-        val listener = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
-                if (fromUser) applyChanges()
-            }
-            override fun onStartTrackingTouch(bar: SeekBar?) {}
-            override fun onStopTrackingTouch(bar: SeekBar?) {}
-        }
-        opacityBar.setOnSeekBarChangeListener(listener)
-        blurBar.setOnSeekBarChangeListener(listener)
-
         themeIds.forEachIndexed { index, id ->
             findViewById<TextView>(id).setOnClickListener {
                 Prefs.saveTheme(this, index)
@@ -69,6 +37,7 @@ class ConfigActivity : Activity() {
         }
         applyTheme()
 
+        val tapButton = findViewById<Button>(R.id.btn_tap_app)
         updateTapLabel(tapButton)
         tapButton.setOnClickListener { pickTapApp(tapButton) }
 
@@ -91,8 +60,6 @@ class ConfigActivity : Activity() {
         window.decorView.systemUiVisibility =
             if (p.isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         paint(root, p)
-        tintTrack(findViewById(R.id.seek_opacity), p)
-        tintTrack(findViewById(R.id.seek_blur), p)
         updateThemeControl(p)
     }
 
@@ -105,14 +72,14 @@ class ConfigActivity : Activity() {
             val view = findViewById<TextView>(id)
             val isSelected = index == selected
             view.background = if (isSelected) {
-                roundRect(if (p.isDark) 0xFF0E0E10.toInt() else Color.WHITE, 24 * density)
+                roundRect(if (p.isDark) 0xFF0E0E10.toInt() else 0xFFFFFFFF.toInt(), 24 * density)
             } else {
                 null
             }
             view.setTextColor(
                 when {
                     !isSelected -> 0xFF8E8E93.toInt()
-                    p.isDark -> Color.WHITE
+                    p.isDark -> 0xFFFFFFFF.toInt()
                     else -> 0xFF1C1C1E.toInt()
                 }
             )
@@ -140,19 +107,6 @@ class ConfigActivity : Activity() {
         if (v is ViewGroup) {
             for (i in 0 until v.childCount) paint(v.getChildAt(i), p)
         }
-    }
-
-    private fun tintTrack(seek: SeekBar, p: AppTheme.Palette) {
-        layerOf(seek.progressDrawable)
-            ?.findDrawableByLayerId(android.R.id.background)
-            ?.mutate()
-            ?.setTint(p.track)
-    }
-
-    private fun layerOf(d: Drawable?): LayerDrawable? = when (d) {
-        is LayerDrawable -> d
-        is InsetDrawable -> layerOf(d.drawable)
-        else -> null
     }
 
     /** Elenca le app con icona di avvio e salva quella scelta per il tocco del widget. */

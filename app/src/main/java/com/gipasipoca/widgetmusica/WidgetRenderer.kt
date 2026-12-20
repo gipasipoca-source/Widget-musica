@@ -22,6 +22,8 @@ object WidgetRenderer {
 
     private const val BG_SIZE = 384     // risoluzione dello sfondo (copertina)
     private const val BLUR_SRC = 96     // immagine ridotta prima della sfocatura: più alta = meno pixelata
+    private const val FIXED_OPACITY = 50  // velo fisso sullo sfondo (%)
+    private const val FIXED_BLUR = 60     // sfocatura fissa dello sfondo (%)
 
     private var bgKey: String? = null
     private var bgBitmap: Bitmap? = null
@@ -52,8 +54,8 @@ object WidgetRenderer {
             if (compact) R.layout.widget_compact else R.layout.widget_music
         )
         val track = NowPlaying.track
-        val opacity = Prefs.opacity(ctx)
-        val blur = Prefs.blur(ctx)
+        val opacity = FIXED_OPACITY
+        val blur = FIXED_BLUR
 
         // Tap sul widget: apre l'app scelta, oppure la configurazione se non ce n'è una
         val onTap = PendingIntent.getActivity(
@@ -100,8 +102,8 @@ object WidgetRenderer {
 
     private fun playPill(ctx: Context, compact: Boolean, playing: Boolean, accent: Int): Bitmap {
         val density = ctx.resources.displayMetrics.density
-        val widthDp = if (compact) 96f else 116f
-        val heightDp = if (compact) 38f else 46f
+        val widthDp = if (compact) 112f else 124f
+        val heightDp = if (compact) 44f else 52f
         val w = (widthDp * density).roundToInt()
         val h = (heightDp * density).roundToInt()
         val key = "$w|$h|$playing|$accent"

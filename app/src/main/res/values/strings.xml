@@ -18,7 +18,7 @@
     <string name="theme_dark">Scuro</string>
     <string name="theme_amoled">Amoled</string>
     <string name="theme_section">Aspetto</string>
-    <string name="pill_play">Riproduci</string>
-    <string name="pill_pause">Pausa</string>
+    <string name="pill_play">Play</string>
+    <string name="pill_pause">Pause</string>
     <string name="theme_hint">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</string>
 </resources>
