@@ -1,0 +1,189 @@
+package com.gipasipoca.widgetmusica
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
+import android.widget.RemoteViews
+import kotlin.math.roundToInt
+
+object WidgetRenderer {
+
+    private const val BG_SIZE = 256      // risoluzione dello sfondo sfocato
+    private const val BLUR_SRC = 48     // immagine ridotta prima della sfocatura (veloce)
+
+    private var bgKey: String? = null
+    private var bgBitmap: Bitmap? = null
+
+    fun updateAll(ctx: Context) {
+        val mgr = AppWidgetManager.getInstance(ctx)
+        val ids = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetProvider::class.java))
+        if (ids.isNotEmpty()) mgr.updateAppWidget(ids, render(ctx))
+    }
+
+    fun render(ctx: Context): RemoteViews {
+        val views = RemoteViews(ctx.packageName, R.layout.widget_music)
+        val track = NowPlaying.track
+        val opacity = Prefs.opacity(ctx)
+        val blur = Prefs.blur(ctx)
+
+        // Tap sul widget: apre la configurazione
+        val openConfig = PendingIntent.getActivity(
+            ctx, 0, Intent(ctx, ConfigActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        views.setOnClickPendingIntent(R.id.root, openConfig)
+        views.setOnClickPendingIntent(
+            R.id.btn_prev, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_PREV, 1)
+        )
+        views.setOnClickPendingIntent(
+            R.id.btn_play, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_PLAY_PAUSE, 2)
+        )
+        views.setOnClickPendingIntent(
+            R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
+        )
+        views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity))
+
+        if (track == null || track.title.isEmpty()) {
+            views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
+            views.setTextViewText(R.id.artist, "")
+            views.setImageViewResource(R.id.btn_play, R.drawable.ic_play)
+            views.setImageViewResource(R.id.cover, R.drawable.ic_music_note)
+            views.setProgressBar(R.id.progress, 1000, 0, false)
+            views.setTextViewText(R.id.time_current, "0:00")
+            views.setTextViewText(R.id.time_total, "--:--")
+            return views
+        }
+
+        views.setTextViewText(R.id.title, track.title)
+        views.setImageViewResource(
+            R.id.btn_play, if (track.playing) R.drawable.ic_pause else R.drawable.ic_play
+        )
+        views.setTextViewText(R.id.artist, track.artist)
+
+        val cover = track.art?.let { rounded(squareScaled(it, 240), 56f) }
+        if (cover != null) {
+            views.setImageViewBitmap(R.id.cover, cover)
+        } else {
+            views.setImageViewResource(R.id.cover, R.drawable.ic_music_note)
+        }
+
+        val pos = track.positionMs()
+        val dur = track.durationMs
+        val permille = if (dur > 0) ((pos * 1000) / dur).toInt().coerceIn(0, 1000) else 0
+        views.setProgressBar(R.id.progress, 1000, permille, false)
+        views.setTextViewText(R.id.time_current, format(pos))
+        views.setTextViewText(R.id.time_total, if (dur > 0) format(dur) else "--:--")
+        return views
+    }
+
+    /** Sfondo = copertina sfocata + velo nero con l'opacità scelta. Messo in cache. */
+    private fun background(art: Bitmap?, blur: Int, opacity: Int): Bitmap {
+        val key = "${System.identityHashCode(art)}|$blur|$opacity"
+        val cached = bgBitmap
+        if (key == bgKey && cached != null) return cached
+
+        val out = Bitmap.createBitmap(BG_SIZE, BG_SIZE, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        if (art == null) {
+            canvas.drawColor(Color.rgb(70, 70, 76))
+        } else {
+            val small = squareScaled(art, BLUR_SRC)
+            val radius = (blur / 100f * 10f).roundToInt()
+            val blurred = boxBlur(small, radius, passes = 3)
+            canvas.drawBitmap(
+                blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
+                Paint(Paint.FILTER_BITMAP_FLAG)
+            )
+        }
+        canvas.drawColor(Color.argb((opacity / 100f * 255).roundToInt(), 0, 0, 0))
+
+        bgKey = key
+        bgBitmap = out
+        return out
+    }
+
+    private fun squareScaled(src: Bitmap, size: Int): Bitmap {
+        val side = minOf(src.width, src.height)
+        val x = (src.width - side) / 2
+        val y = (src.height - side) / 2
+        val crop = Bitmap.createBitmap(src, x, y, side, side)
+        return Bitmap.createScaledBitmap(crop, size, size, true)
+    }
+
+    private fun rounded(src: Bitmap, radiusPx: Float): Bitmap {
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawRoundRect(
+            RectF(0f, 0f, src.width.toFloat(), src.height.toFloat()), radiusPx, radiusPx, paint
+        )
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(src, 0f, 0f, paint)
+        return out
+    }
+
+    /** Sfocatura a scatola separabile, eseguita più volte per un risultato morbido. */
+    private fun boxBlur(src: Bitmap, radius: Int, passes: Int): Bitmap {
+        if (radius <= 0) return src
+        val w = src.width
+        val h = src.height
+        var px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        repeat(passes) {
+            px = blurLines(px, w, h, radius, horizontal = true)
+            px = blurLines(px, w, h, radius, horizontal = false)
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+    }
+
+    private fun blurLines(src: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean): IntArray {
+        val dst = IntArray(src.size)
+        val len = if (horizontal) w else h
+        val lines = if (horizontal) h else w
+        val div = 2 * r + 1
+
+        for (line in 0 until lines) {
+            fun at(i: Int): Int {
+                val c = i.coerceIn(0, len - 1)
+                return if (horizontal) line * w + c else c * w + line
+            }
+
+            var rs = 0
+            var gs = 0
+            var bs = 0
+            for (i in -r..r) {
+                val p = src[at(i)]
+                rs += (p shr 16) and 0xff
+                gs += (p shr 8) and 0xff
+                bs += p and 0xff
+            }
+            for (i in 0 until len) {
+                dst[at(i)] = (0xff shl 24) or ((rs / div) shl 16) or ((gs / div) shl 8) or (bs / div)
+                val out = src[at(i - r)]
+                val inn = src[at(i + r + 1)]
+                rs += ((inn shr 16) and 0xff) - ((out shr 16) and 0xff)
+                gs += ((inn shr 8) and 0xff) - ((out shr 8) and 0xff)
+                bs += (inn and 0xff) - (out and 0xff)
+            }
+        }
+        return dst
+    }
+
+    private fun format(ms: Long): String {
+        val s = ms / 1000
+        val h = s / 3600
+        val m = (s % 3600) / 60
+        val sec = s % 60
+        return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+    }
+}

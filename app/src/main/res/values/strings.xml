@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Widget Musica</string>
+    <string name="nothing_playing">Nessuna riproduzione</string>
+    <string name="widget_description">Widget musicale con sfondo sfocato regolabile</string>
+    <string name="opacity_label">Opacità dello sfondo  %1$d%%</string>
+    <string name="blur_label">Intensità sfocatura  %1$d%%</string>
+    <string name="opacity_hint">Più è bassa, più si vede la sfocatura dello sfondo del telefono.</string>
+    <string name="grant_access">Concedi accesso alle notifiche</string>
+    <string name="done">Fatto</string>
+</resources>
