@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
+import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Color
 import android.graphics.Paint
@@ -246,6 +247,15 @@ object WidgetRenderer {
             )
             canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
                 Paint().apply { shader = scrim })
+            // Vignettatura: centro trasparente, bordi più scuri
+            val vignette = RadialGradient(
+                BG_SIZE / 2f, BG_SIZE / 2f, BG_SIZE * 0.72f,
+                intArrayOf(0x00000000, 0x00000000, 0xA6000000.toInt()),
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
+                Paint().apply { shader = vignette })
         }
         val veilAlpha = max(opacity / 100f, p.minVeil)
         val alpha = (veilAlpha * 255).roundToInt()
