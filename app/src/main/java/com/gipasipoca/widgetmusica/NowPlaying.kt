@@ -50,7 +50,9 @@ object NowPlaying {
             ?: meta?.getString(MediaMetadata.METADATA_KEY_ART_URI)
 
         val sameArt = artUrl != null && artUrl == lastArtUrl
-        val keptArt = if (art == null && sameArt) track?.art else art
+        // Riproduzione interrotta: Metrolist può mandare metadati vuoti, allora si tiene l'ultima copertina
+        val stopped = meta?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrEmpty()
+        val keptArt = if (art == null && (sameArt || stopped)) track?.art else art
         lastArtUrl = artUrl
 
         track = Track(
