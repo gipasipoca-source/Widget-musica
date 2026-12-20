@@ -3,20 +3,26 @@ package com.gipasipoca.widgetmusica
 import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
 
 class ConfigActivity : Activity() {
 
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private val themeIds = intArrayOf(R.id.theme_0, R.id.theme_1, R.id.theme_2, R.id.theme_3)
+    private val bgIds = intArrayOf(R.id.bg_0, R.id.bg_1, R.id.bg_2)
+    private val barIds = intArrayOf(R.id.bar_0, R.id.bar_1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,25 +44,45 @@ class ConfigActivity : Activity() {
         themeIds.forEachIndexed { index, id ->
             findViewById<TextView>(id).setOnClickListener {
                 Prefs.saveTheme(this, index)
-                applyTheme()
-                WidgetRenderer.updateAll(applicationContext)
+                changed()
             }
         }
-        applyTheme()
+        bgIds.forEachIndexed { index, id ->
+            findViewById<TextView>(id).setOnClickListener {
+                Prefs.saveBgMode(this, index)
+                changed()
+            }
+        }
+        barIds.forEachIndexed { index, id ->
+            findViewById<TextView>(id).setOnClickListener {
+                Prefs.saveBarMode(this, index)
+                changed()
+            }
+        }
 
         val tapButton = findViewById<Button>(R.id.btn_tap_app)
         updateTapLabel(tapButton)
         tapButton.setOnClickListener { pickTapApp(tapButton) }
 
+        findViewById<Button>(R.id.btn_reconnect).setOnClickListener { reconnect() }
+
+        findViewById<TextView>(R.id.info_body).text = getString(R.string.info_body, versionName())
+        refresh()
     }
 
-    /** Vero se l'app ha già l'accesso alle notifiche (servizio di ascolto abilitato). */
-    private fun notificationAccessEnabled(): Boolean =
-        Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
-            ?.contains(packageName) == true
+    override fun onResume() {
+        super.onResume()
+        refresh()  // stato di accesso e ultimo brano possono essere cambiati fuori dall'app
+    }
 
-    /** Colora la schermata, la barra di stato e i controlli secondo il tema scelto. */
-    private fun applyTheme() {
+    /** Aggiorna i widget reali e questa schermata dopo una modifica. */
+    private fun changed() {
+        WidgetRenderer.updateAll(applicationContext)
+        refresh()
+    }
+
+    /** Ridisegna colori, selettori, stato e anteprima secondo le preferenze attuali. */
+    private fun refresh() {
         val p = AppTheme.resolve(this)
         val root = findViewById<View>(R.id.root)
         root.setBackgroundColor(p.appBg)
@@ -65,15 +91,36 @@ class ConfigActivity : Activity() {
         window.decorView.systemUiVisibility =
             if (p.isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         paint(root, p)
-        updateThemeControl(p)
+        styleSegments(R.id.theme_group, themeIds, Prefs.theme(this), p)
+        styleSegments(R.id.bg_group, bgIds, Prefs.bgMode(this), p)
+        styleSegments(R.id.bar_group, barIds, Prefs.barMode(this), p)
+        updateStatus()
+        renderPreview()
+    }
+
+    /** Anteprima: il vero layout del widget, gonfiato dentro la schermata. */
+    private fun renderPreview() {
+        val container = findViewById<FrameLayout>(R.id.preview_container)
+        container.removeAllViews()
+        val preview = WidgetRenderer.render(this).apply(this, container)
+        container.addView(preview)
+    }
+
+    private fun updateStatus() {
+        val on = notificationAccessEnabled()
+        findViewById<TextView>(R.id.status_access).text =
+            getString(if (on) R.string.status_access_on else R.string.status_access_off)
+        val last = NowPlaying.track?.title.orEmpty()
+        findViewById<TextView>(R.id.status_track).text =
+            if (last.isEmpty()) getString(R.string.status_track_none)
+            else getString(R.string.status_last_track, last)
     }
 
     /** Selettore a pillola: la voce scelta ha una pillola chiara o scura, le altre sono grigie. */
-    private fun updateThemeControl(p: AppTheme.Palette) {
+    private fun styleSegments(groupId: Int, ids: IntArray, selected: Int, p: AppTheme.Palette) {
         val density = resources.displayMetrics.density
-        val selected = Prefs.theme(this)
-        findViewById<View>(R.id.theme_group).background = roundRect(p.button, 28 * density)
-        themeIds.forEachIndexed { index, id ->
+        findViewById<View>(groupId).background = roundRect(p.button, 28 * density)
+        ids.forEachIndexed { index, id ->
             val view = findViewById<TextView>(id)
             val isSelected = index == selected
             view.background = if (isSelected) {
@@ -113,6 +160,28 @@ class ConfigActivity : Activity() {
             for (i in 0 until v.childCount) paint(v.getChildAt(i), p)
         }
     }
+
+    /** Vero se l'app ha già l'accesso alle notifiche (servizio di ascolto abilitato). */
+    private fun notificationAccessEnabled(): Boolean =
+        Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+            ?.contains(packageName) == true
+
+    /** Ricollega il servizio di ascolto, oppure apre la pagina dell'accesso se manca. */
+    private fun reconnect() {
+        if (notificationAccessEnabled()) {
+            NotificationListenerService.requestRebind(ComponentName(this, MediaListenerService::class.java))
+            Toast.makeText(this, R.string.reconnect_done, Toast.LENGTH_SHORT).show()
+        } else {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+    }
+
+    private fun versionName(): String =
+        try {
+            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        } catch (e: Exception) {
+            ""
+        }
 
     /** Elenca le app con icona di avvio e salva quella scelta per il tocco del widget. */
     private fun pickTapApp(button: Button) {

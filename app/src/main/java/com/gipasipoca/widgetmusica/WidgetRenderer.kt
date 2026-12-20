@@ -57,7 +57,8 @@ object WidgetRenderer {
         )
         val track = NowPlaying.track
         val opacity = FIXED_OPACITY
-        val blur = FIXED_BLUR
+        val bgMode = Prefs.bgMode(ctx)
+        val blur = if (bgMode == 0) 25 else 0
 
         // Tap sul widget: apre l'app scelta, oppure la configurazione se non ce n'è una
         val onTap = PendingIntent.getActivity(
@@ -74,9 +75,9 @@ object WidgetRenderer {
         views.setOnClickPendingIntent(
             R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
         )
-        views.setImageViewBitmap(R.id.bg, background(track?.art, blur, opacity, palette))
+        views.setImageViewBitmap(R.id.bg, background(if (bgMode == 2) null else track?.art, blur, opacity, palette))
         views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
-        val accent = ProgressBarRenderer.accentFor(track?.art, palette.isDark)
+        val accent = accentOf(ctx, track, palette)
         views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
         applyColors(views, palette)
 
@@ -99,6 +100,11 @@ object WidgetRenderer {
      * Pulsante play/pausa a pillola: icona e scritta ("Pausa" / "Riproduci") su sfondo
      * tinto dal colore della copertina, come nella foto di riferimento.
      */
+    /** Colore d'accento: dalla copertina oppure blu fisso, secondo la scelta. */
+    private fun accentOf(ctx: Context, track: NowPlaying.Track?, p: AppTheme.Palette): Int =
+        if (Prefs.barMode(ctx) == 1) AppTheme.ACCENT
+        else ProgressBarRenderer.accentFor(track?.art, p.isDark)
+
     private var pillKey = ""
     private var pillBitmap: Bitmap? = null
 
@@ -203,7 +209,7 @@ object WidgetRenderer {
             time,
             density,
             p.isDark,
-            ProgressBarRenderer.accentFor(track?.art, p.isDark)
+            accentOf(ctx, track, p)
         )
     }
 

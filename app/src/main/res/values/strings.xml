@@ -21,4 +21,20 @@
     <string name="pill_play">Play</string>
     <string name="pill_pause">Pause</string>
     <string name="theme_hint">Automatico segue il tema di Android. Amoled usa il nero puro, che sugli schermi OLED spegne i pixel e risparmia batteria. La scelta vale anche per il widget.</string>
+    <string name="preview_title">Anteprima</string>
+    <string name="status_access_on">Accesso notifiche: attivo</string>
+    <string name="status_access_off">Accesso notifiche: non attivo</string>
+    <string name="status_track_none">Nessun brano rilevato ancora</string>
+    <string name="status_last_track">Ultimo brano: %1$s</string>
+    <string name="bg_section">Sfondo</string>
+    <string name="bg_blur">Sfocato</string>
+    <string name="bg_sharp">Nitido</string>
+    <string name="bg_solid">Tinta unita</string>
+    <string name="bar_section">Colore barra</string>
+    <string name="bar_cover">Dalla copertina</string>
+    <string name="bar_blue">Blu</string>
+    <string name="btn_reconnect">Ricollega il servizio</string>
+    <string name="reconnect_done">Ricollegamento richiesto</string>
+    <string name="info_section">Informazioni</string>
+    <string name="info_body">Versione %1$s\nAggiungi il widget dalla schermata home. Il tocco sul widget apre l\'app scelta qui sopra. Il widget resta sempre scuro.</string>
 </resources>

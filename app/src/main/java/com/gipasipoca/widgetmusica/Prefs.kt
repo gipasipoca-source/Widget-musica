@@ -9,6 +9,22 @@ object Prefs {
     private const val KEY_TAP_PACKAGE = "tap_package"
     private const val KEY_THEME = "theme"
     private const val KEY_ASKED_ACCESS = "asked_access"
+    private const val KEY_BG_MODE = "bg_mode"
+    private const val KEY_BAR_MODE = "bar_mode"
+
+    /** Sfondo del widget: 0 = sfocato, 1 = nitido (default), 2 = tinta unita. */
+    fun bgMode(ctx: Context): Int = prefs(ctx).getInt(KEY_BG_MODE, 1)
+
+    fun saveBgMode(ctx: Context, mode: Int) {
+        prefs(ctx).edit().putInt(KEY_BG_MODE, mode).apply()
+    }
+
+    /** Colore della barra: 0 = dalla copertina (default), 1 = blu fisso. */
+    fun barMode(ctx: Context): Int = prefs(ctx).getInt(KEY_BAR_MODE, 0)
+
+    fun saveBarMode(ctx: Context, mode: Int) {
+        prefs(ctx).edit().putInt(KEY_BAR_MODE, mode).apply()
+    }
 
     /** Vero se la richiesta di accesso alle notifiche è già stata mostrata al primo avvio. */
     fun askedAccess(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ASKED_ACCESS, false)
