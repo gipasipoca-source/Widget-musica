@@ -33,6 +33,13 @@ object WidgetRenderer {
         }
     }
 
+    /** Intent aperto al tap: l'app scelta, oppure la schermata di configurazione. */
+    private fun tapIntent(ctx: Context): Intent {
+        val pkg = Prefs.tapPackage(ctx)
+        val launch = pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+        return launch ?: Intent(ctx, ConfigActivity::class.java)
+    }
+
     /** Sceglie il layout in base alla dimensione attuale del widget (dp). */
     fun render(ctx: Context, options: Bundle? = null): RemoteViews {
         val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) ?: 250
@@ -46,12 +53,12 @@ object WidgetRenderer {
         val opacity = Prefs.opacity(ctx)
         val blur = Prefs.blur(ctx)
 
-        // Tap sul widget: apre la configurazione
-        val openConfig = PendingIntent.getActivity(
-            ctx, 0, Intent(ctx, ConfigActivity::class.java),
+        // Tap sul widget: apre l'app scelta, oppure la configurazione se non ce n'è una
+        val onTap = PendingIntent.getActivity(
+            ctx, 0, tapIntent(ctx),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        views.setOnClickPendingIntent(R.id.root, openConfig)
+        views.setOnClickPendingIntent(R.id.root, onTap)
         views.setOnClickPendingIntent(
             R.id.btn_prev, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_PREV, 1)
         )

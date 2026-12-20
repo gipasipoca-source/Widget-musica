@@ -8,4 +8,8 @@
     <string name="opacity_hint">Più è bassa, più si vede la sfocatura dello sfondo del telefono.</string>
     <string name="grant_access">Concedi accesso alle notifiche</string>
     <string name="done">Fatto</string>
+    <string name="tap_default">App al tocco: configurazione widget</string>
+    <string name="tap_app_button">App al tocco: %1$s</string>
+    <string name="tap_app_title">Scegli l\'app da aprire</string>
+    <string name="tap_none">Configurazione widget</string>
 </resources>

@@ -102,10 +102,17 @@
             android:splitTrack="false" />
 
         <Button
-            android:id="@+id/btn_access"
+            android:id="@+id/btn_tap_app"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
+            android:text="@string/tap_default" />
+
+        <Button
+            android:id="@+id/btn_access"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:text="@string/grant_access" />
 
         <Button

@@ -6,6 +6,14 @@ object Prefs {
     private const val FILE = "widget_prefs"
     private const val KEY_OPACITY = "opacity"
     private const val KEY_BLUR = "blur"
+    private const val KEY_TAP_PACKAGE = "tap_package"
+
+    /** Pacchetto dell'app da aprire al tocco del widget; null = configurazione. */
+    fun tapPackage(ctx: Context): String? = prefs(ctx).getString(KEY_TAP_PACKAGE, null)
+
+    fun saveTapPackage(ctx: Context, pkg: String?) {
+        prefs(ctx).edit().putString(KEY_TAP_PACKAGE, pkg).apply()
+    }
 
     /** Opacità dello sfondo (0-100). Più è bassa, più si vede la sfocatura. */
     fun opacity(ctx: Context): Int = prefs(ctx).getInt(KEY_OPACITY, 50)
