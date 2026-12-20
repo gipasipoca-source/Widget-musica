@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
@@ -224,6 +226,15 @@ object WidgetRenderer {
                 blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
                 Paint(Paint.FILTER_BITMAP_FLAG)
             )
+            // Sfumatura scura sopra e sotto, così titolo e tempi restano leggibili sulla copertina chiara
+            val scrim = LinearGradient(
+                0f, 0f, 0f, BG_SIZE.toFloat(),
+                intArrayOf(0xB3000000.toInt(), 0x00000000, 0x00000000, 0xB3000000.toInt()),
+                floatArrayOf(0f, 0.3f, 0.66f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
+                Paint().apply { shader = scrim })
         }
         val veilAlpha = max(opacity / 100f, p.minVeil)
         val alpha = (veilAlpha * 255).roundToInt()
