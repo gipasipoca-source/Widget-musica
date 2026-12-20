@@ -6,6 +6,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.RadialGradient
@@ -81,6 +83,7 @@ object WidgetRenderer {
         val accent = accentOf(ctx, track, palette)
         views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
         applyColors(views, palette)
+        views.setTextViewText(R.id.device, outputName(ctx))
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
@@ -95,6 +98,23 @@ object WidgetRenderer {
         views.setTextViewText(R.id.time_current, format(pos))
         views.setTextViewText(R.id.time_total, if (dur > 0) format(dur) else "--:--")
         return views
+    }
+
+    /** Nome della cuffia Bluetooth se l'audio esce da lì, altrimenti "Questo smartphone". */
+    private fun outputName(ctx: Context): String {
+        val phone = ctx.getString(R.string.device_phone)
+        return try {
+            val am = ctx.getSystemService(AudioManager::class.java)
+            val bt = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                .firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+            if (bt != null && am.isBluetoothA2dpOn) {
+                bt.productName?.toString()?.takeIf { it.isNotBlank() } ?: phone
+            } else {
+                phone
+            }
+        } catch (e: SecurityException) {
+            phone  // permesso Bluetooth non ancora concesso
+        }
     }
 
     /** Colore d'accento: dalla copertina oppure un colore fisso scelto nelle impostazioni. */
@@ -169,6 +189,7 @@ object WidgetRenderer {
     /** Colori del testo e delle icone secondo il tema. */
     private fun applyColors(views: RemoteViews, p: AppTheme.Palette) {
         views.setTextColor(R.id.title, p.primary)
+        views.setTextColor(R.id.device, p.secondary)
         views.setTextColor(R.id.time_current, p.secondary)
         views.setTextColor(R.id.time_total, p.secondary)
         views.setImageViewResource(R.id.btn_prev, icon(R.drawable.ic_skip_previous, p))

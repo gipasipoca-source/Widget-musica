@@ -1,7 +1,10 @@
 package com.gipasipoca.widgetmusica
 
 import android.app.Activity
+import android.Manifest
 import android.app.AlertDialog
+import android.content.pm.PackageManager
+import android.os.Build
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Color
@@ -37,6 +40,13 @@ class ConfigActivity : Activity() {
         if (!Prefs.askedAccess(this) && !notificationAccessEnabled()) {
             Prefs.markAskedAccess(this)
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+
+        // Nome della cuffia Bluetooth nel widget: Android 12 e successivi chiedono il permesso
+        if (Build.VERSION.SDK_INT >= 31 &&
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 101)
         }
 
         widgetId = intent.getIntExtra(
@@ -75,6 +85,11 @@ class ConfigActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refresh()  // stato di accesso e ultimo brano possono essere cambiati fuori dall'app
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        changed()  // con il permesso il widget può mostrare il nome della cuffia
     }
 
     /** Aggiorna i widget reali e questa schermata dopo una modifica. */
