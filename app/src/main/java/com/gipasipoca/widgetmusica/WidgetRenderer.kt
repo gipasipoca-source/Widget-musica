@@ -97,16 +97,18 @@ object WidgetRenderer {
         return views
     }
 
+    /** Colore d'accento: dalla copertina oppure un colore fisso scelto nelle impostazioni. */
+    private fun accentOf(ctx: Context, track: NowPlaying.Track?, p: AppTheme.Palette): Int {
+        // 0 = copertina; 1..n = colori fissi della tavolozza
+        val mode = Prefs.barMode(ctx)
+        return if (mode in 1 until AppTheme.BAR_COLORS.size) AppTheme.BAR_COLORS[mode]
+        else ProgressBarRenderer.accentFor(track?.art, p.isDark)
+    }
+
     /**
      * Pulsante play/pausa a pillola: icona e scritta ("Pausa" / "Riproduci") su sfondo
      * tinto dal colore della copertina, come nella foto di riferimento.
      */
-    /** Colore d'accento: dalla copertina oppure blu fisso, secondo la scelta. */
-    private fun accentOf(ctx: Context, track: NowPlaying.Track?, p: AppTheme.Palette): Int =
-        // 0 = copertina; 1..n = colori fissi della tavolozza
-        val mode = Prefs.barMode(ctx)
-        if (mode in 1 until AppTheme.BAR_COLORS.size) AppTheme.BAR_COLORS[mode]
-        else ProgressBarRenderer.accentFor(track?.art, p.isDark)
 
     private var pillKey = ""
     private var pillBitmap: Bitmap? = null
