@@ -4,15 +4,21 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.view.Gravity
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
+import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 
 class ConfigActivity : Activity() {
@@ -192,7 +198,7 @@ class ConfigActivity : Activity() {
             ""
         }
 
-    /** Elenca le app con icona di avvio e salva quella scelta per il tocco del widget. */
+    /** Elenco delle app con icona e nome, nei colori del tema: la scelta viene salvata per il tocco del widget. */
     private fun pickTapApp(button: Button) {
         val pm = packageManager
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -201,17 +207,85 @@ class ConfigActivity : Activity() {
             .filter { it.first != packageName }
             .distinctBy { it.first }
             .sortedBy { it.second.lowercase() }
+        val rows: List<Pair<String?, String>> = listOf(null to getString(R.string.tap_none)) + apps
+        val current = Prefs.tapPackage(this)
+        val p = AppTheme.resolve(this)
+        val density = resources.displayMetrics.density
 
-        val labels = arrayOf(getString(R.string.tap_none)) + apps.map { it.second }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.tap_app_title)
-            .setItems(labels) { _, which ->
-                val pkg = if (which == 0) null else apps[which - 1].first
-                Prefs.saveTapPackage(this, pkg)
-                updateTapLabel(button)
-                WidgetRenderer.updateAll(applicationContext)
+        val list = ListView(this).apply {
+            divider = null
+            dividerHeight = 0
+            val side = (10 * density).toInt()
+            setPadding(side, 0, side, 0)
+        }
+        lateinit var dialog: AlertDialog
+        list.adapter = object : BaseAdapter() {
+            override fun getCount() = rows.size
+            override fun getItem(position: Int): Any = rows[position]
+            override fun getItemId(position: Int) = position.toLong()
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+                val (pkg, label) = rows[position]
+                val selected = pkg == current
+                val row = LinearLayout(this@ConfigActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    val pad = (12 * density).toInt()
+                    setPadding(pad, pad, pad, pad)
+                    background = if (selected) roundRect(p.button, 16 * density) else null
+                }
+                val iconSize = (40 * density).toInt()
+                val icon = ImageView(this@ConfigActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
+                    setImageDrawable(
+                        if (pkg == null) getDrawable(android.R.drawable.ic_menu_close_clear_cancel)
+                        else try { pm.getApplicationIcon(pkg) } catch (e: Exception) { null }
+                    )
+                }
+                val text = TextView(this@ConfigActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { marginStart = (14 * density).toInt() }
+                    setText(label)
+                    textSize = 16f
+                    setTextColor(p.primary)
+                    typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                }
+                row.addView(icon)
+                row.addView(text)
+                if (selected) {
+                    row.addView(TextView(this@ConfigActivity).apply {
+                        setText("✓")
+                        textSize = 18f
+                        setTextColor(AppTheme.ACCENT)
+                    })
+                }
+                return row
             }
-            .show()
+        }
+        list.setOnItemClickListener { _, _, position, _ ->
+            Prefs.saveTapPackage(this, rows[position].first)
+            updateTapLabel(button)
+            WidgetRenderer.updateAll(applicationContext)
+            dialog.dismiss()
+        }
+
+        val title = TextView(this).apply {
+            setText(R.string.tap_app_title)
+            textSize = 18f
+            setTextColor(p.primary)
+            typeface = Typeface.DEFAULT_BOLD
+            val pad = (20 * density).toInt()
+            setPadding(pad, pad, pad, (8 * density).toInt())
+        }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundRect(p.appBg, 24 * density)
+            setPadding(0, 0, 0, (12 * density).toInt())
+            addView(title)
+            addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (420 * density).toInt()))
+        }
+        dialog = AlertDialog.Builder(this).setView(panel).create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
     }
 
     private fun updateTapLabel(button: Button) {
