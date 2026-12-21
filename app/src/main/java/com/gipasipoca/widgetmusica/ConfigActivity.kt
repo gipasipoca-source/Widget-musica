@@ -33,6 +33,10 @@ class ConfigActivity : Activity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private val themeIds = intArrayOf(R.id.theme_0, R.id.theme_1, R.id.theme_2, R.id.theme_3)
     private val bgIds = intArrayOf(R.id.bg_0, R.id.bg_1, R.id.bg_2)
+    private companion object {
+        const val BLUR_MIN = 10
+    }
+
     private val barIds = intArrayOf(R.id.bar_0, R.id.bar_1, R.id.bar_2, R.id.bar_3, R.id.bar_4, R.id.bar_5)
     private val solidIds = intArrayOf(R.id.solid_0, R.id.solid_1, R.id.solid_2, R.id.solid_3, R.id.solid_4, R.id.solid_5)
 
@@ -107,7 +111,7 @@ class ConfigActivity : Activity() {
         blurSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seek: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                val value = progress * 5
+                val value = BLUR_MIN + progress * 5  // il cursore parte dal 10% e sale a passi del 5%
                 Prefs.saveBlur(this@ConfigActivity, value)
                 findViewById<TextView>(R.id.blur_value).text = "$value%"
                 renderPreview()
@@ -169,7 +173,7 @@ class ConfigActivity : Activity() {
         // Il cursore della sfocatura compare solo con l'opzione Sfocato
         findViewById<View>(R.id.blur_section).visibility =
             if (Prefs.bgMode(this) == 0) View.VISIBLE else View.GONE
-        findViewById<SeekBar>(R.id.blur_seek).progress = Prefs.blur(this) / 5
+        findViewById<SeekBar>(R.id.blur_seek).progress = (Prefs.blur(this) - BLUR_MIN) / 5
         findViewById<TextView>(R.id.blur_value).text = "${Prefs.blur(this)}%"
         styleSwatches(solidIds, Prefs.solidIndex(this), p, gradientFirst = false) { Prefs.SOLID_COLORS[it] }
         updateStatus()
