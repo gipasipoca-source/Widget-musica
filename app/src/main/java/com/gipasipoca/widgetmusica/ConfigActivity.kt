@@ -7,13 +7,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.ClipDrawable
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.os.Bundle
 import android.provider.Settings
@@ -83,31 +81,11 @@ class ConfigActivity : Activity() {
             }
         }
 
-        // Cursore della sfocatura: passi del 5%, stile della foto di riferimento
-        val density = resources.displayMetrics.density
-        fun oval(color: Int, sizePx: Int) = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(color)
-            setSize(sizePx, sizePx)
-        }
+        // Cursore della sfocatura: traccia blu e pallino bianco, con i colori di sistema del cursore
         val blurSeek = findViewById<SeekBar>(R.id.blur_seek)
-        blurSeek.progressDrawable = LayerDrawable(arrayOf<Drawable>(
-            roundRect(0xFF2C2C2E.toInt(), 7 * density),
-            ClipDrawable(roundRect(AppTheme.ACCENT, 7 * density), Gravity.START, ClipDrawable.HORIZONTAL)
-        )).apply {
-            val inset = (17 * density).toInt()  // traccia alta 14dp dentro i 48dp del cursore
-            setLayerInset(0, 0, inset, 0, inset)
-            setLayerInset(1, 0, inset, 0, inset)
-            setId(0, android.R.id.background)
-            setId(1, android.R.id.progress)
-        }
-        blurSeek.thumb = LayerDrawable(arrayOf<Drawable>(
-            oval(AppTheme.ACCENT, (28 * density).toInt()),
-            oval(Color.WHITE, (28 * density).toInt())
-        )).apply {
-            val ring = (4 * density).toInt()
-            setLayerInset(1, ring, ring, ring, ring)
-        }
+        blurSeek.progressTintList = ColorStateList.valueOf(AppTheme.ACCENT)
+        blurSeek.progressBackgroundTintList = ColorStateList.valueOf(0xFF2C2C2E.toInt())
+        blurSeek.thumbTintList = ColorStateList.valueOf(Color.WHITE)
         blurSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seek: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
