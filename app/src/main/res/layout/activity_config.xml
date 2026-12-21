@@ -103,6 +103,64 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/solid_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:tag="primary"
+            android:text="@string/solid_section"
+            android:textColor="#FFFFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/solid_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/solid_0"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/solid_1"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/solid_2"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/solid_3"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/solid_4"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+
+            <TextView
+                android:id="@+id/solid_5"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_margin="6dp" />
+        </LinearLayout>
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"

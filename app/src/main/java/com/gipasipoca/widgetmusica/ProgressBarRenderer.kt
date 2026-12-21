@@ -19,14 +19,6 @@ object ProgressBarRenderer {
 
     private var cachedArt: Bitmap? = null
     private var cachedAccent: Int = AppTheme.ACCENT
-    private var cachedSecondary: Int = AppTheme.ACCENT
-
-    /** Colore secondario della copertina, adattato al tema (usato per le icone avanti e indietro). */
-    fun secondaryFor(art: Bitmap?, isDark: Boolean): Int {
-        if (art == null) return AppTheme.ACCENT
-        accentFor(art, isDark)  // aggiorna la cache per questa copertina
-        return adjust(cachedSecondary, isDark)
-    }
 
     /** Colore della barra ricavato dalla copertina, adattato al tema. */
     fun accentFor(art: Bitmap?, isDark: Boolean): Int {
@@ -34,45 +26,8 @@ object ProgressBarRenderer {
         if (art !== cachedArt) {
             cachedArt = art
             cachedAccent = dominant(art)
-            cachedSecondary = secondary(art, cachedAccent)
         }
         return adjust(cachedAccent, isDark)
-    }
-
-    /**
-     * Colore secondario: media dei pixel saturi con tonalità lontana da quella dominante.
-     * Se la copertina ha un solo colore, si ruota la tinta del dominante.
-     */
-    private fun secondary(art: Bitmap, main: Int): Int {
-        val size = 24
-        val small = Bitmap.createScaledBitmap(art, size, size, true)
-        val px = IntArray(size * size)
-        small.getPixels(px, 0, size, 0, 0, size, size)
-        val mainHsv = FloatArray(3)
-        Color.colorToHSV(main, mainHsv)
-        var r = 0L
-        var g = 0L
-        var b = 0L
-        var n = 0
-        val hsv = FloatArray(3)
-        for (p in px) {
-            Color.colorToHSV(p, hsv)
-            if (hsv[1] > 0.25f && hsv[2] > 0.25f) {
-                var d = kotlin.math.abs(hsv[0] - mainHsv[0]) % 360f
-                if (d > 180f) d = 360f - d
-                if (d > 40f) {
-                    r += Color.red(p)
-                    g += Color.green(p)
-                    b += Color.blue(p)
-                    n++
-                }
-            }
-        }
-        if (n == 0) {
-            mainHsv[0] = (mainHsv[0] + 40f) % 360f
-            return Color.HSVToColor(mainHsv)
-        }
-        return Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
     }
 
     /** Media dei pixel più colorati: il colore dominante della copertina. */

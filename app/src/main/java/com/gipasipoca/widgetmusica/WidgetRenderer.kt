@@ -78,17 +78,18 @@ object WidgetRenderer {
         views.setOnClickPendingIntent(
             R.id.btn_next, MusicWidgetProvider.controlIntent(ctx, MusicWidgetProvider.ACTION_NEXT, 3)
         )
-        views.setImageViewBitmap(R.id.bg, background(if (bgMode == 2) null else track?.art, blur, opacity, palette))
+        views.setImageViewBitmap(R.id.bg, background(if (bgMode == 2) null else track?.art, blur, opacity, palette, if (bgMode == 2) Prefs.solidColor(ctx) else null))
         views.setImageViewBitmap(R.id.progress, progressBitmap(ctx, minWidth, minHeight, compact, track, palette))
-        val accent = accentOf(ctx, track, palette)
-        views.setImageViewBitmap(R.id.btn_play, playPill(ctx, compact, track?.playing == true, accent))
         applyColors(views, palette)
         views.setTextViewText(R.id.device, outputName(ctx))
-        // Tasti avanti e indietro: sfondo col colore secondario della copertina, icona nera o bianca
-        val secondary = ProgressBarRenderer.secondaryFor(track?.art, palette.isDark)
-        val navDp = if (compact) 32 else 36
-        views.setImageViewBitmap(R.id.btn_prev, navButton(ctx, R.drawable.ic_skip_previous, secondary, navDp))
-        views.setImageViewBitmap(R.id.btn_next, navButton(ctx, R.drawable.ic_skip_next, secondary, navDp))
+        // Tasti avanti, indietro e play/pausa: cerchi traslucidi con icona bianca
+        val navDp = if (compact) 36 else 40
+        views.setImageViewBitmap(R.id.btn_prev, navButton(ctx, R.drawable.ic_skip_previous, navDp))
+        views.setImageViewBitmap(R.id.btn_next, navButton(ctx, R.drawable.ic_skip_next, navDp))
+        views.setImageViewBitmap(
+            R.id.btn_play,
+            navButton(ctx, if (track?.playing == true) R.drawable.ic_pause else R.drawable.ic_play, navDp)
+        )
 
         if (track == null || track.title.isEmpty()) {
             views.setTextViewText(R.id.title, ctx.getString(R.string.nothing_playing))
@@ -130,61 +131,30 @@ object WidgetRenderer {
         else ProgressBarRenderer.accentFor(track?.art, p.isDark)
     }
 
-    /**
-     * Pulsante play/pausa a pillola: icona e scritta ("Pausa" / "Riproduci") su sfondo
-     * tinto dal colore della copertina, come nella foto di riferimento.
-     */
+    private val navCache = HashMap<String, Bitmap>()
 
-    private var pillKey = ""
-    private var pillBitmap: Bitmap? = null
-
-    private fun playPill(ctx: Context, compact: Boolean, playing: Boolean, accent: Int): Bitmap {
+    /** Tasto circolare: cerchio scuro traslucido con icona bianca, come nella foto di riferimento. */
+    private fun navButton(ctx: Context, icon: Int, sizeDp: Int): Bitmap {
         val density = ctx.resources.displayMetrics.density
-        val widthDp = if (compact) 112f else 116f
-        val heightDp = if (compact) 44f else 52f
-        val w = (widthDp * density).roundToInt()
-        val h = (heightDp * density).roundToInt()
-        val key = "$w|$h|$playing|$accent"
-        pillBitmap?.let { if (key == pillKey) return it }
+        val size = (sizeDp * density).roundToInt()
+        val key = "$icon|$size"
+        navCache[key]?.let { return it }
 
-        val bg = mix(accent, Color.WHITE, 0.72f)
-        val fg = ProgressBarRenderer.shade(accent, 0.45f)
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), h / 2f, h / 2f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg })
-
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = fg
-            textSize = h * 0.42f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        }
-        val label = ctx.getString(if (playing) R.string.pill_pause else R.string.pill_play)
-        val iconSize = h * 0.46f
-        val gap = h * 0.18f
-        val textWidth = textPaint.measureText(label)
-        val left = (w - (iconSize + gap + textWidth)) / 2f
-        val top = (h - iconSize) / 2f
-        ctx.getDrawable(if (playing) R.drawable.ic_pause else R.drawable.ic_play)?.mutate()?.let { d ->
-            d.setTint(fg)
-            d.setBounds(left.roundToInt(), top.roundToInt(),
-                (left + iconSize).roundToInt(), (top + iconSize).roundToInt())
+        canvas.drawOval(
+            RectF(0f, 0f, size.toFloat(), size.toFloat()),
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x2EFFFFFF }
+        )
+        val inset = (size * 0.3f).roundToInt()
+        ctx.getDrawable(icon)?.mutate()?.let { d ->
+            d.setTint(Color.WHITE)
+            d.setBounds(inset, inset, size - inset, size - inset)
             d.draw(canvas)
         }
-        val baseline = h / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
-        canvas.drawText(label, left + iconSize + gap, baseline, textPaint)
-
-        pillKey = key
-        pillBitmap = out
+        if (navCache.size > 8) navCache.clear()
+        navCache[key] = out
         return out
-    }
-
-    /** Mescola un colore con il bianco: amount 0 = colore, 1 = bianco. */
-    private fun mix(color: Int, toward: Int, amount: Float): Int {
-        val r = Color.red(color) + (Color.red(toward) - Color.red(color)) * amount
-        val g = Color.green(color) + (Color.green(toward) - Color.green(color)) * amount
-        val b = Color.blue(color) + (Color.blue(toward) - Color.blue(color)) * amount
-        return Color.rgb(r.roundToInt(), g.roundToInt(), b.roundToInt())
     }
 
     /** "Titolo • Artista", oppure solo il titolo se manca l'artista. */
@@ -199,33 +169,6 @@ object WidgetRenderer {
         views.setTextColor(R.id.time_total, p.secondary)
     }
 
-    private val navCache = HashMap<String, Bitmap>()
-
-    /** Tasto avanti/indietro: cerchio pieno col colore dato, icona nera o bianca in base alla sua luminosità. */
-    private fun navButton(ctx: Context, icon: Int, color: Int, sizeDp: Int): Bitmap {
-        val density = ctx.resources.displayMetrics.density
-        val size = (sizeDp * density).roundToInt()
-        val key = "$icon|$size|$color"
-        navCache[key]?.let { return it }
-
-        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        canvas.drawOval(
-            RectF(0f, 0f, size.toFloat(), size.toFloat()),
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
-        )
-        val glyph = if (Color.luminance(color) > 0.5f) Color.BLACK else Color.WHITE
-        val inset = (size * 0.24f).roundToInt()
-        ctx.getDrawable(icon)?.mutate()?.let { d ->
-            d.setTint(glyph)
-            d.setBounds(inset, inset, size - inset, size - inset)
-            d.draw(canvas)
-        }
-        if (navCache.size > 8) navCache.clear()
-        navCache[key] = out
-        return out
-    }
-
     /** Barra animata alla larghezza attuale del widget. */
     private fun progressBitmap(
         ctx: Context,
@@ -237,7 +180,7 @@ object WidgetRenderer {
     ): Bitmap {
         val density = ctx.resources.displayMetrics.density
         // Standard: padding 16dp per lato. Compatto: padding 10dp per lato
-        val widthDp = if (compact) minWidth - 20 else minWidth - 32
+        val widthDp = if (compact) minWidth - 40 else minWidth - 56
         val heightDp = if (compact) 22 else 28
         val fraction = if (track != null && track.durationMs > 0) {
             track.positionMs().toFloat() / track.durationMs
@@ -257,38 +200,42 @@ object WidgetRenderer {
         )
     }
 
-    /** Sfondo = copertina sfocata + velo con l'opacità scelta (minimo nel tema chiaro). Messo in cache. */
-    private fun background(art: Bitmap?, blur: Int, opacity: Int, p: AppTheme.Palette): Bitmap {
-        val key = "${System.identityHashCode(art)}|$blur|$opacity|${p.isDark}"
+    /** Sfondo: copertina sfocata o nitida con il velo, oppure tinta unita piena. Messo in cache. */
+    private fun background(art: Bitmap?, blur: Int, opacity: Int, p: AppTheme.Palette, solid: Int?): Bitmap {
+        val key = "${System.identityHashCode(art)}|$blur|$opacity|${p.isDark}|$solid"
         val cached = bgBitmap
         if (key == bgKey && cached != null) return cached
 
         val out = Bitmap.createBitmap(BG_SIZE, BG_SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        if (art == null) {
-            canvas.drawColor(p.noArt)
+        if (solid != null) {
+            canvas.drawColor(solid)  // tinta unita: colore pieno, senza copertina né velo
         } else {
-            val radius = (blur / 100f * 20f).roundToInt()
-            // Senza sfocatura la copertina va disegnata a piena risoluzione (niente pixelatura)
-            val blurred = if (radius <= 0) squareScaled(art, BG_SIZE)
-                else boxBlur(squareScaled(art, BLUR_SRC), radius, passes = 3)
-            canvas.drawBitmap(
-                blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
-                Paint(Paint.FILTER_BITMAP_FLAG)
-            )
-            // Sfumatura radiale: centro trasparente, bordi scuri al 40%
-            val edge = RadialGradient(
-                BG_SIZE / 2f, BG_SIZE / 2f, BG_SIZE * 0.72f,
-                intArrayOf(0x00000000, 0x00000000, 0x99000000.toInt()),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
-                Paint().apply { shader = edge })
+            if (art == null) {
+                canvas.drawColor(p.noArt)
+            } else {
+                val radius = (blur / 100f * 20f).roundToInt()
+                // Senza sfocatura la copertina va disegnata a piena risoluzione (niente pixelatura)
+                val blurred = if (radius <= 0) squareScaled(art, BG_SIZE)
+                    else boxBlur(squareScaled(art, BLUR_SRC), radius, passes = 3)
+                canvas.drawBitmap(
+                    blurred, null, Rect(0, 0, BG_SIZE, BG_SIZE),
+                    Paint(Paint.FILTER_BITMAP_FLAG)
+                )
+                // Sfumatura radiale: centro trasparente, bordi scuri
+                val edge = RadialGradient(
+                    BG_SIZE / 2f, BG_SIZE / 2f, BG_SIZE * 0.72f,
+                    intArrayOf(0x00000000, 0x00000000, 0x99000000.toInt()),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                canvas.drawRect(0f, 0f, BG_SIZE.toFloat(), BG_SIZE.toFloat(),
+                    Paint().apply { shader = edge })
+            }
+            val veilAlpha = max(opacity / 100f, p.minVeil)
+            val alpha = (veilAlpha * 255).roundToInt()
+            canvas.drawColor(Color.argb(alpha, Color.red(p.veil), Color.green(p.veil), Color.blue(p.veil)))
         }
-        val veilAlpha = max(opacity / 100f, p.minVeil)
-        val alpha = (veilAlpha * 255).roundToInt()
-        canvas.drawColor(Color.argb(alpha, Color.red(p.veil), Color.green(p.veil), Color.blue(p.veil)))
 
         bgKey = key
         bgBitmap = out
