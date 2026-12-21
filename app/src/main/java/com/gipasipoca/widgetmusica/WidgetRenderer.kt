@@ -61,7 +61,7 @@ object WidgetRenderer {
         val track = NowPlaying.track
         val opacity = FIXED_OPACITY
         val bgMode = Prefs.bgMode(ctx)
-        val blur = if (bgMode == 0) 25 else 0
+        val blur = if (bgMode == 0) Prefs.blur(ctx) else 0
 
         // Tap sul widget: apre l'app scelta, oppure la configurazione se non ce n'è una
         val onTap = PendingIntent.getActivity(

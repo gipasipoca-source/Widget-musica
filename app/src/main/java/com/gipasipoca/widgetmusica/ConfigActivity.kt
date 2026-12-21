@@ -10,7 +10,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.ClipDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.os.Bundle
 import android.provider.Settings
@@ -22,6 +25,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.SeekBar
 import android.widget.TextView
 
 class ConfigActivity : Activity() {
@@ -75,6 +79,45 @@ class ConfigActivity : Activity() {
             }
         }
 
+        // Cursore della sfocatura: passi del 5%, stile della foto di riferimento
+        val density = resources.displayMetrics.density
+        fun oval(color: Int, sizePx: Int) = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+            setSize(sizePx, sizePx)
+        }
+        val blurSeek = findViewById<SeekBar>(R.id.blur_seek)
+        blurSeek.progressDrawable = LayerDrawable(arrayOf<Drawable>(
+            roundRect(0xFF2C2C2E.toInt(), 7 * density),
+            ClipDrawable(roundRect(AppTheme.ACCENT, 7 * density), Gravity.START, ClipDrawable.HORIZONTAL)
+        )).apply {
+            val inset = (17 * density).toInt()  // traccia alta 14dp dentro i 48dp del cursore
+            setLayerInset(0, 0, inset, 0, inset)
+            setLayerInset(1, 0, inset, 0, inset)
+            setId(0, android.R.id.background)
+            setId(1, android.R.id.progress)
+        }
+        blurSeek.thumb = LayerDrawable(arrayOf<Drawable>(
+            oval(AppTheme.ACCENT, (28 * density).toInt()),
+            oval(Color.WHITE, (28 * density).toInt())
+        )).apply {
+            val ring = (4 * density).toInt()
+            setLayerInset(1, ring, ring, ring, ring)
+        }
+        blurSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seek: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val value = progress * 5
+                Prefs.saveBlur(this@ConfigActivity, value)
+                findViewById<TextView>(R.id.blur_value).text = "$value%"
+                renderPreview()
+            }
+            override fun onStartTrackingTouch(seek: SeekBar) {}
+            override fun onStopTrackingTouch(seek: SeekBar) {
+                WidgetRenderer.updateAll(applicationContext)
+            }
+        })
+
         solidIds.forEachIndexed { index, id ->
             findViewById<TextView>(id).setOnClickListener {
                 Prefs.saveSolidIndex(this, index)
@@ -123,6 +166,11 @@ class ConfigActivity : Activity() {
         val solidVisible = if (Prefs.bgMode(this) == 2) View.VISIBLE else View.GONE
         findViewById<View>(R.id.solid_title).visibility = solidVisible
         findViewById<View>(R.id.solid_group).visibility = solidVisible
+        // Il cursore della sfocatura compare solo con l'opzione Sfocato
+        findViewById<View>(R.id.blur_section).visibility =
+            if (Prefs.bgMode(this) == 0) View.VISIBLE else View.GONE
+        findViewById<SeekBar>(R.id.blur_seek).progress = Prefs.blur(this) / 5
+        findViewById<TextView>(R.id.blur_value).text = "${Prefs.blur(this)}%"
         styleSwatches(solidIds, Prefs.solidIndex(this), p, gradientFirst = false) { Prefs.SOLID_COLORS[it] }
         updateStatus()
         renderPreview()

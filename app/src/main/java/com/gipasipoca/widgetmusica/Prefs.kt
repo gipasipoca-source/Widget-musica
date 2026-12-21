@@ -67,7 +67,11 @@ object Prefs {
     fun opacity(ctx: Context): Int = prefs(ctx).getInt(KEY_OPACITY, 50)
 
     /** Intensità della sfocatura (0-100). */
-    fun blur(ctx: Context): Int = prefs(ctx).getInt(KEY_BLUR, 60)
+    fun blur(ctx: Context): Int = prefs(ctx).getInt(KEY_BLUR, 25)
+
+    fun saveBlur(ctx: Context, value: Int) {
+        prefs(ctx).edit().putInt(KEY_BLUR, value).apply()
+    }
 
     fun save(ctx: Context, opacity: Int, blur: Int) {
         prefs(ctx).edit()
