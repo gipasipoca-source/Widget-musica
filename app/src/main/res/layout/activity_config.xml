@@ -198,7 +198,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="4dp"
-                android:max="18" />
+                android:max="18"
+                android:maxHeight="14dp"
+                android:minHeight="14dp"
+                android:progressDrawable="@drawable/blur_track"
+                android:thumb="@drawable/blur_thumb"
+                android:thumbOffset="0dp"
+                android:splitTrack="false" />
 
             <TextView
                 android:layout_width="wrap_content"

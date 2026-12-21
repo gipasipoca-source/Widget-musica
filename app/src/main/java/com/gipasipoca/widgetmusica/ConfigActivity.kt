@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -81,11 +80,8 @@ class ConfigActivity : Activity() {
             }
         }
 
-        // Cursore della sfocatura: traccia blu e pallino bianco, con i colori di sistema del cursore
+        // Cursore della sfocatura: traccia blu e pallino bianco con anello, definiti in res/drawable
         val blurSeek = findViewById<SeekBar>(R.id.blur_seek)
-        blurSeek.progressTintList = ColorStateList.valueOf(AppTheme.ACCENT)
-        blurSeek.progressBackgroundTintList = ColorStateList.valueOf(0xFF2C2C2E.toInt())
-        blurSeek.thumbTintList = ColorStateList.valueOf(Color.WHITE)
         blurSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seek: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
